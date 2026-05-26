@@ -14,7 +14,453 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      daily_checklists: {
+        Row: {
+          account_id: string | null
+          accumulation_identified: boolean | null
+          asia_range_marked: boolean | null
+          confidence_level: number | null
+          created_at: string
+          daily_bias: string | null
+          date: string
+          distribution_confirmed: boolean | null
+          emotional_state: string | null
+          entry_model_valid: boolean | null
+          htf_bias: string | null
+          id: string
+          instrument: string | null
+          liquidity_marked: boolean | null
+          london_manipulation_checked: boolean | null
+          manipulation_identified: boolean | null
+          max_trades_not_exceeded: boolean | null
+          news_checked: boolean | null
+          plan_notes: string | null
+          po3_model_present: boolean | null
+          red_news_avoided: boolean | null
+          risk_calculated: boolean | null
+          session: string
+          sleep_quality: string | null
+          trade_allowed: boolean | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_id?: string | null
+          accumulation_identified?: boolean | null
+          asia_range_marked?: boolean | null
+          confidence_level?: number | null
+          created_at?: string
+          daily_bias?: string | null
+          date?: string
+          distribution_confirmed?: boolean | null
+          emotional_state?: string | null
+          entry_model_valid?: boolean | null
+          htf_bias?: string | null
+          id?: string
+          instrument?: string | null
+          liquidity_marked?: boolean | null
+          london_manipulation_checked?: boolean | null
+          manipulation_identified?: boolean | null
+          max_trades_not_exceeded?: boolean | null
+          news_checked?: boolean | null
+          plan_notes?: string | null
+          po3_model_present?: boolean | null
+          red_news_avoided?: boolean | null
+          risk_calculated?: boolean | null
+          session?: string
+          sleep_quality?: string | null
+          trade_allowed?: boolean | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_id?: string | null
+          accumulation_identified?: boolean | null
+          asia_range_marked?: boolean | null
+          confidence_level?: number | null
+          created_at?: string
+          daily_bias?: string | null
+          date?: string
+          distribution_confirmed?: boolean | null
+          emotional_state?: string | null
+          entry_model_valid?: boolean | null
+          htf_bias?: string | null
+          id?: string
+          instrument?: string | null
+          liquidity_marked?: boolean | null
+          london_manipulation_checked?: boolean | null
+          manipulation_identified?: boolean | null
+          max_trades_not_exceeded?: boolean | null
+          news_checked?: boolean | null
+          plan_notes?: string | null
+          po3_model_present?: boolean | null
+          red_news_avoided?: boolean | null
+          risk_calculated?: boolean | null
+          session?: string
+          sleep_quality?: string | null
+          trade_allowed?: boolean | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_checklists_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "trading_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      daily_reviews: {
+        Row: {
+          best_decision: string | null
+          biggest_mistake: string | null
+          created_at: string
+          date: string
+          discipline_score: number | null
+          followed_plan: boolean | null
+          followed_po3: boolean | null
+          id: string
+          lesson_tomorrow: string | null
+          ny_only: boolean | null
+          respected_max_trades: boolean | null
+          respected_risk: boolean | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          best_decision?: string | null
+          biggest_mistake?: string | null
+          created_at?: string
+          date?: string
+          discipline_score?: number | null
+          followed_plan?: boolean | null
+          followed_po3?: boolean | null
+          id?: string
+          lesson_tomorrow?: string | null
+          ny_only?: boolean | null
+          respected_max_trades?: boolean | null
+          respected_risk?: boolean | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          best_decision?: string | null
+          biggest_mistake?: string | null
+          created_at?: string
+          date?: string
+          discipline_score?: number | null
+          followed_plan?: boolean | null
+          followed_po3?: boolean | null
+          id?: string
+          lesson_tomorrow?: string | null
+          ny_only?: boolean | null
+          respected_max_trades?: boolean | null
+          respected_risk?: boolean | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          email: string | null
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      prop_firm_rules: {
+        Row: {
+          account_id: string
+          created_at: string
+          daily_loss_pct: number
+          id: string
+          inactivity_days: number
+          max_loss_pct: number
+          min_trading_days: number
+          notes: string | null
+          phase1_target_pct: number
+          phase2_target_pct: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_id: string
+          created_at?: string
+          daily_loss_pct?: number
+          id?: string
+          inactivity_days?: number
+          max_loss_pct?: number
+          min_trading_days?: number
+          notes?: string | null
+          phase1_target_pct?: number
+          phase2_target_pct?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_id?: string
+          created_at?: string
+          daily_loss_pct?: number
+          id?: string
+          inactivity_days?: number
+          max_loss_pct?: number
+          min_trading_days?: number
+          notes?: string | null
+          phase1_target_pct?: number
+          phase2_target_pct?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prop_firm_rules_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "trading_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trades: {
+        Row: {
+          account_id: string | null
+          created_at: string
+          date: string
+          direction: string
+          emotion_after: string | null
+          emotion_before: string | null
+          emotion_during: string | null
+          entry_price: number | null
+          entry_reason: string | null
+          exit_price: number | null
+          followed_plan: boolean | null
+          grade: string | null
+          htf_bias: string | null
+          id: string
+          instrument: string
+          lesson: string | null
+          mistakes: string | null
+          outcome: string | null
+          planned_rr: number | null
+          pnl: number | null
+          po3_phase: string | null
+          position_size: number | null
+          r_multiple: number | null
+          reward_amount: number | null
+          risk_amount: number | null
+          risk_pct: number | null
+          rule_broken: boolean | null
+          screenshot_after: string | null
+          screenshot_before: string | null
+          session: string | null
+          setup_type: string | null
+          stop_loss: number | null
+          take_profit: number | null
+          time: string | null
+          updated_at: string
+          user_id: string
+          which_rule: string | null
+        }
+        Insert: {
+          account_id?: string | null
+          created_at?: string
+          date?: string
+          direction: string
+          emotion_after?: string | null
+          emotion_before?: string | null
+          emotion_during?: string | null
+          entry_price?: number | null
+          entry_reason?: string | null
+          exit_price?: number | null
+          followed_plan?: boolean | null
+          grade?: string | null
+          htf_bias?: string | null
+          id?: string
+          instrument: string
+          lesson?: string | null
+          mistakes?: string | null
+          outcome?: string | null
+          planned_rr?: number | null
+          pnl?: number | null
+          po3_phase?: string | null
+          position_size?: number | null
+          r_multiple?: number | null
+          reward_amount?: number | null
+          risk_amount?: number | null
+          risk_pct?: number | null
+          rule_broken?: boolean | null
+          screenshot_after?: string | null
+          screenshot_before?: string | null
+          session?: string | null
+          setup_type?: string | null
+          stop_loss?: number | null
+          take_profit?: number | null
+          time?: string | null
+          updated_at?: string
+          user_id: string
+          which_rule?: string | null
+        }
+        Update: {
+          account_id?: string | null
+          created_at?: string
+          date?: string
+          direction?: string
+          emotion_after?: string | null
+          emotion_before?: string | null
+          emotion_during?: string | null
+          entry_price?: number | null
+          entry_reason?: string | null
+          exit_price?: number | null
+          followed_plan?: boolean | null
+          grade?: string | null
+          htf_bias?: string | null
+          id?: string
+          instrument?: string
+          lesson?: string | null
+          mistakes?: string | null
+          outcome?: string | null
+          planned_rr?: number | null
+          pnl?: number | null
+          po3_phase?: string | null
+          position_size?: number | null
+          r_multiple?: number | null
+          reward_amount?: number | null
+          risk_amount?: number | null
+          risk_pct?: number | null
+          rule_broken?: boolean | null
+          screenshot_after?: string | null
+          screenshot_before?: string | null
+          session?: string | null
+          setup_type?: string | null
+          stop_loss?: number | null
+          take_profit?: number | null
+          time?: string | null
+          updated_at?: string
+          user_id?: string
+          which_rule?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trades_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "trading_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trading_accounts: {
+        Row: {
+          account_size: number
+          challenge_type: string
+          created_at: string
+          current_balance: number
+          current_equity: number
+          id: string
+          is_active: boolean
+          name: string
+          phase: string
+          prop_firm: string
+          starting_balance: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_size?: number
+          challenge_type?: string
+          created_at?: string
+          current_balance?: number
+          current_equity?: number
+          id?: string
+          is_active?: boolean
+          name?: string
+          phase?: string
+          prop_firm?: string
+          starting_balance?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_size?: number
+          challenge_type?: string
+          created_at?: string
+          current_balance?: number
+          current_equity?: number
+          id?: string
+          is_active?: boolean
+          name?: string
+          phase?: string
+          prop_firm?: string
+          starting_balance?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_settings: {
+        Row: {
+          created_at: string
+          default_pairs: string[]
+          id: string
+          max_trades_per_day: number
+          min_rr: number
+          personal_daily_stop_pct: number
+          preferred_session: string
+          risk_per_trade_pct: number
+          stop_after_losses: number
+          timezone: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          default_pairs?: string[]
+          id?: string
+          max_trades_per_day?: number
+          min_rr?: number
+          personal_daily_stop_pct?: number
+          preferred_session?: string
+          risk_per_trade_pct?: number
+          stop_after_losses?: number
+          timezone?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          default_pairs?: string[]
+          id?: string
+          max_trades_per_day?: number
+          min_rr?: number
+          personal_daily_stop_pct?: number
+          preferred_session?: string
+          risk_per_trade_pct?: number
+          stop_after_losses?: number
+          timezone?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
