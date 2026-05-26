@@ -44,7 +44,7 @@ export const askCoach = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) =>
     z.object({
-      action: z.enum(["today", "week", "mistake", "should_trade", "last_trade", "tomorrow_plan", "freeform"]),
+      action: z.enum(["today", "week", "mistake", "should_trade", "last_trade", "tomorrow_plan", "pre_trade", "freeform"]),
       prompt: z.string().max(4000).optional(),
       attachments: z.array(AttachmentSchema).max(6).optional(),
     }).parse(input),
