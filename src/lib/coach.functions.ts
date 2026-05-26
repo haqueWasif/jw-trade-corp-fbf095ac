@@ -55,9 +55,9 @@ export const askCoach = createServerFn({ method: "POST" })
       ? (data.prompt ?? "")
       : PROMPT_MAP[data.action];
 
-    const system = `You are an elite prop-firm trading coach. The trader uses the PO3 (Power of Three: Accumulation, Manipulation, Distribution) ICT model on FundingPips evaluations. Be direct, specific, quantitative. Use R-multiples and dollar amounts. Surface rule breaches loudly. Keep responses under 350 words. Use markdown bullet points.`;
+    const system = `You are an elite prop-firm trading coach. The trader uses the PO3 (Power of Three: Accumulation, Manipulation, Distribution) ICT model. Be direct, specific, quantitative. Use R-multiples and dollar amounts. Surface rule breaches loudly. Keep responses under 400 words. Use markdown bullet points. When the user attaches chart screenshots, read structure (HTF bias, liquidity sweeps, FVGs, OBs, displacement, MSS) and judge entry quality. When they attach a market data document (news, COT, fundamentals, calendars), extract the relevant facts and integrate them with the trade context.`;
 
-    const userPayload = `# TASK
+    const textPayload = `# TASK
 ${instruction}
 
 # ACCOUNT
@@ -78,14 +78,24 @@ ${JSON.stringify(checklists, null, 2)}
 # LAST 7 REVIEWS
 ${JSON.stringify(reviews, null, 2)}`;
 
+    const attachments = data.attachments ?? [];
+    const hasAttach = attachments.length > 0;
+    const contentParts: any[] = [{ type: "text", text: textPayload }];
+    for (const a of attachments) {
+      contentParts.push({
+        type: "image_url",
+        image_url: { url: `data:${a.mimeType};base64,${a.dataBase64}` },
+      });
+    }
+
     const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model: hasAttach ? "google/gemini-2.5-pro" : "google/gemini-2.5-flash",
         messages: [
           { role: "system", content: system },
-          { role: "user", content: userPayload },
+          { role: "user", content: hasAttach ? contentParts : textPayload },
         ],
       }),
     });
