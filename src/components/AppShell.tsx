@@ -3,13 +3,14 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import {
   LayoutDashboard, ClipboardCheck, BookOpen, Target, Calculator,
-  ShieldAlert, BarChart3, CalendarDays, Settings, Sparkles, LogOut, Upload, Terminal,
+  ShieldAlert, BarChart3, CalendarDays, Settings, Sparkles, LogOut, Upload, Terminal, NotebookPen,
 } from "lucide-react";
 
 const nav = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/checklist", label: "NY Checklist", icon: ClipboardCheck },
   { to: "/journal", label: "Trade Journal", icon: BookOpen },
+  { to: "/review", label: "Daily Review", icon: NotebookPen },
   { to: "/po3", label: "PO3 Playbook", icon: Target },
   { to: "/risk", label: "Risk Calculator", icon: Calculator },
   { to: "/rules", label: "Rules & Compliance", icon: ShieldAlert },

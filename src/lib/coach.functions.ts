@@ -1,0 +1,83 @@
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { z } from "zod";
+
+const PROMPT_MAP: Record<string, string> = {
+  today: "Analyze today's trades. Summarize performance, emotional state, mistakes, and what to do tomorrow.",
+  week: "Analyze the last 7 days of trades. Identify pattern, focus area, and weekly grade.",
+  mistake: "Find the most costly recurring mistake across all trades. Quantify cost in R and $.",
+  should_trade: "Based on recent equity, emotion state, rule breaches, and today's checklist, advise whether to trade today.",
+  last_trade: "Grade the most recent trade against the PO3 playbook (Accumulation/Manipulation/Distribution discipline, HTF bias alignment, risk).",
+  tomorrow_plan: "Generate a structured kill-zone plan for tomorrow based on last 5 sessions (bias, pairs, levels to watch).",
+};
+
+export const askCoach = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z.object({
+      action: z.enum(["today", "week", "mistake", "should_trade", "last_trade", "tomorrow_plan", "freeform"]),
+      prompt: z.string().max(2000).optional(),
+    }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const apiKey = process.env.LOVABLE_API_KEY;
+    if (!apiKey) throw new Error("AI not configured. LOVABLE_API_KEY missing.");
+
+    // Pull recent context (last 30 trades, last 7 checklists, last 7 reviews)
+    const [{ data: trades }, { data: checklists }, { data: reviews }, { data: account }, { data: rules }, { data: settings }] = await Promise.all([
+      supabase.from("trades").select("*").order("date", { ascending: false }).order("time", { ascending: false }).limit(30),
+      supabase.from("daily_checklists").select("*").order("date", { ascending: false }).limit(7),
+      supabase.from("daily_reviews").select("*").order("date", { ascending: false }).limit(7),
+      supabase.from("trading_accounts").select("*").eq("user_id", userId).limit(1).maybeSingle(),
+      supabase.from("prop_firm_rules").select("*").eq("user_id", userId).limit(1).maybeSingle(),
+      supabase.from("user_settings").select("*").eq("user_id", userId).maybeSingle(),
+    ]);
+
+    const instruction = data.action === "freeform"
+      ? (data.prompt ?? "")
+      : PROMPT_MAP[data.action];
+
+    const system = `You are an elite prop-firm trading coach. The trader uses the PO3 (Power of Three: Accumulation, Manipulation, Distribution) ICT model on FundingPips evaluations. Be direct, specific, quantitative. Use R-multiples and dollar amounts. Surface rule breaches loudly. Keep responses under 350 words. Use markdown bullet points.`;
+
+    const userPayload = `# TASK
+${instruction}
+
+# ACCOUNT
+${JSON.stringify(account, null, 2)}
+
+# RULES
+${JSON.stringify(rules, null, 2)}
+
+# SETTINGS
+${JSON.stringify(settings, null, 2)}
+
+# LAST 30 TRADES
+${JSON.stringify(trades, null, 2)}
+
+# LAST 7 CHECKLISTS
+${JSON.stringify(checklists, null, 2)}
+
+# LAST 7 REVIEWS
+${JSON.stringify(reviews, null, 2)}`;
+
+    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "google/gemini-2.5-flash",
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: userPayload },
+        ],
+      }),
+    });
+
+    if (res.status === 429) throw new Error("Rate limit reached. Try again in a minute.");
+    if (res.status === 402) throw new Error("AI credits exhausted. Add credits in Workspace Settings.");
+    if (!res.ok) throw new Error(`AI request failed: ${res.status}`);
+
+    const json = await res.json();
+    const reply = json.choices?.[0]?.message?.content ?? "(no response)";
+    return { reply };
+  });
