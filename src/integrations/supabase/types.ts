@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_shares: {
+        Row: {
+          account_id: string
+          created_at: string
+          id: string
+          is_active: boolean
+          label: string | null
+          share_token: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_id: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          label?: string | null
+          share_token: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_id?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          label?: string | null
+          share_token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       daily_checklists: {
         Row: {
           account_id: string | null
@@ -165,6 +198,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          active_account_id: string | null
           created_at: string
           display_name: string | null
           email: string | null
@@ -172,6 +206,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          active_account_id?: string | null
           created_at?: string
           display_name?: string | null
           email?: string | null
@@ -179,6 +214,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          active_account_id?: string | null
           created_at?: string
           display_name?: string | null
           email?: string | null
@@ -190,45 +226,63 @@ export type Database = {
       prop_firm_rules: {
         Row: {
           account_id: string
+          consistency_rule_pct: number | null
           created_at: string
           daily_loss_pct: number
           id: string
           inactivity_days: number
           max_loss_pct: number
           min_trading_days: number
+          news_trading_allowed: boolean | null
           notes: string | null
+          phase1_max_days: number | null
           phase1_target_pct: number
+          phase2_max_days: number | null
           phase2_target_pct: number
+          profit_split_pct: number | null
           updated_at: string
           user_id: string
+          weekend_holding_allowed: boolean | null
         }
         Insert: {
           account_id: string
+          consistency_rule_pct?: number | null
           created_at?: string
           daily_loss_pct?: number
           id?: string
           inactivity_days?: number
           max_loss_pct?: number
           min_trading_days?: number
+          news_trading_allowed?: boolean | null
           notes?: string | null
+          phase1_max_days?: number | null
           phase1_target_pct?: number
+          phase2_max_days?: number | null
           phase2_target_pct?: number
+          profit_split_pct?: number | null
           updated_at?: string
           user_id: string
+          weekend_holding_allowed?: boolean | null
         }
         Update: {
           account_id?: string
+          consistency_rule_pct?: number | null
           created_at?: string
           daily_loss_pct?: number
           id?: string
           inactivity_days?: number
           max_loss_pct?: number
           min_trading_days?: number
+          news_trading_allowed?: boolean | null
           notes?: string | null
+          phase1_max_days?: number | null
           phase1_target_pct?: number
+          phase2_max_days?: number | null
           phase2_target_pct?: number
+          profit_split_pct?: number | null
           updated_at?: string
           user_id?: string
+          weekend_holding_allowed?: boolean | null
         }
         Relationships: [
           {
@@ -466,7 +520,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_share_by_token: {
+        Args: { _token: string }
+        Returns: {
+          account_id: string
+          is_active: boolean
+          user_id: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
