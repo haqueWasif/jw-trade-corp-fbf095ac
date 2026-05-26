@@ -171,8 +171,9 @@ function SharedPage() {
         </Tabs>
 
         <div className="text-center text-[10px] font-mono text-muted-foreground uppercase tracking-widest pt-4">
-          Shared via Algo Dungeon · Read-only
+          JW Trade Corp · Read-only shared journal
         </div>
+
       </div>
     </div>
   );
