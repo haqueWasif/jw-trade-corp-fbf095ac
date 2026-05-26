@@ -65,7 +65,7 @@ function ChecklistPage() {
     (async () => {
       const { data } = await supabase
         .from("daily_checklists").select("*").eq("date", today()).order("created_at", { ascending: false }).limit(1).maybeSingle();
-      if (data) setC({ ...blank(), ...data });
+      if (data) setC({ ...blank(), ...(data as any) });
       setLoading(false);
     })();
   }, []);

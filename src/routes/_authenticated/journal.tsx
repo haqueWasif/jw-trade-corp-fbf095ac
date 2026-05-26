@@ -86,10 +86,10 @@ function JournalPage() {
 
       <Card className="p-4 flex flex-wrap items-center gap-3">
         <Filter className="size-4 text-muted-foreground" />
-        <FilterSelect val={filters.pair} onChange={(v)=>setFilters({...filters, pair: v})} label="Pair" options={["all", ...pairs]} />
-        <FilterSelect val={filters.session} onChange={(v)=>setFilters({...filters, session: v})} label="Session" options={["all","NY AM","NY PM","London","Asia"]} />
-        <FilterSelect val={filters.outcome} onChange={(v)=>setFilters({...filters, outcome: v})} label="Outcome" options={["all","Win","Loss","Breakeven"]} />
-        <FilterSelect val={filters.rule} onChange={(v)=>setFilters({...filters, rule: v})} label="Rule" options={["all","broken","clean"]} />
+        <FilterSelect val={filters.pair} onChange={(v: string)=>setFilters({...filters, pair: v})} label="Pair" options={["all", ...pairs]} />
+        <FilterSelect val={filters.session} onChange={(v: string)=>setFilters({...filters, session: v})} label="Session" options={["all","NY AM","NY PM","London","Asia"]} />
+        <FilterSelect val={filters.outcome} onChange={(v: string)=>setFilters({...filters, outcome: v})} label="Outcome" options={["all","Win","Loss","Breakeven"]} />
+        <FilterSelect val={filters.rule} onChange={(v: string)=>setFilters({...filters, rule: v})} label="Rule" options={["all","broken","clean"]} />
       </Card>
 
       <Card className="overflow-hidden">
@@ -212,13 +212,13 @@ function NewTradeDialog({ accountId, onSaved }: { accountId?: string; onSaved: (
         <div className="grid md:grid-cols-3 gap-3">
           <F l="Date"><Input type="date" value={t.date} onChange={(e)=>setF("date", e.target.value)} /></F>
           <F l="Time"><Input type="time" value={t.time} onChange={(e)=>setF("time", e.target.value)} /></F>
-          <F l="Session"><Sel v={t.session} on={(v)=>setF("session", v)} opts={["NY AM","NY PM","London","Asia"]} /></F>
+          <F l="Session"><Sel v={t.session} on={(v: string)=>setF("session", v)} opts={["NY AM","NY PM","London","Asia"]} /></F>
           <F l="Instrument"><Input value={t.instrument} onChange={(e)=>setF("instrument", e.target.value)} /></F>
-          <F l="Direction"><Sel v={t.direction} on={(v)=>setF("direction", v)} opts={["Buy","Sell"]} /></F>
+          <F l="Direction"><Sel v={t.direction} on={(v: string)=>setF("direction", v)} opts={["Buy","Sell"]} /></F>
           <F l="Setup type"><Input value={t.setup_type} onChange={(e)=>setF("setup_type", e.target.value)} /></F>
-          <F l="PO3 phase"><Sel v={t.po3_phase} on={(v)=>setF("po3_phase", v)} opts={["Accumulation","Manipulation","Distribution"]} /></F>
+          <F l="PO3 phase"><Sel v={t.po3_phase} on={(v: string)=>setF("po3_phase", v)} opts={["Accumulation","Manipulation","Distribution"]} /></F>
           <F l="HTF bias"><Input value={t.htf_bias} onChange={(e)=>setF("htf_bias", e.target.value)} /></F>
-          <F l="Outcome"><Sel v={t.outcome} on={(v)=>setF("outcome", v)} opts={["Win","Loss","Breakeven"]} /></F>
+          <F l="Outcome"><Sel v={t.outcome} on={(v: string)=>setF("outcome", v)} opts={["Win","Loss","Breakeven"]} /></F>
         </div>
 
         <div className="grid md:grid-cols-3 gap-3">
@@ -233,15 +233,15 @@ function NewTradeDialog({ accountId, onSaved }: { accountId?: string; onSaved: (
           <F l="Exit price"><Input type="number" step="any" value={t.exit_price} onChange={(e)=>setF("exit_price", e.target.value)} /></F>
           <F l="P/L $"><Input type="number" step="any" value={t.pnl} onChange={(e)=>setF("pnl", e.target.value)} /></F>
           <F l="R multiple"><Input type="number" step="any" value={t.r_multiple} onChange={(e)=>setF("r_multiple", e.target.value)} /></F>
-          <F l="Grade"><Sel v={t.grade} on={(v)=>setF("grade", v)} opts={["A+","A","B","C","D","F"]} /></F>
+          <F l="Grade"><Sel v={t.grade} on={(v: string)=>setF("grade", v)} opts={["A+","A","B","C","D","F"]} /></F>
         </div>
 
         <F l="Entry reason"><Textarea rows={2} value={t.entry_reason} onChange={(e)=>setF("entry_reason", e.target.value)} /></F>
 
         <div className="grid md:grid-cols-3 gap-3">
-          <F l="Emotion before"><Sel v={t.emotion_before} on={(v)=>setF("emotion_before", v)} opts={["Calm","Fearful","Greedy","Revenge","Tired","Confident"]} /></F>
-          <F l="Emotion during"><Sel v={t.emotion_during} on={(v)=>setF("emotion_during", v)} opts={["Calm","Fearful","Greedy","Revenge","Tired","Confident"]} /></F>
-          <F l="Emotion after"><Sel v={t.emotion_after} on={(v)=>setF("emotion_after", v)} opts={["Calm","Satisfied","Frustrated","Euphoric","Defeated"]} /></F>
+          <F l="Emotion before"><Sel v={t.emotion_before} on={(v: string)=>setF("emotion_before", v)} opts={["Calm","Fearful","Greedy","Revenge","Tired","Confident"]} /></F>
+          <F l="Emotion during"><Sel v={t.emotion_during} on={(v: string)=>setF("emotion_during", v)} opts={["Calm","Fearful","Greedy","Revenge","Tired","Confident"]} /></F>
+          <F l="Emotion after"><Sel v={t.emotion_after} on={(v: string)=>setF("emotion_after", v)} opts={["Calm","Satisfied","Frustrated","Euphoric","Defeated"]} /></F>
         </div>
 
         <F l="Mistakes"><Textarea rows={2} value={t.mistakes} onChange={(e)=>setF("mistakes", e.target.value)} /></F>
