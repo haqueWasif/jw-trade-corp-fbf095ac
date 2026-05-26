@@ -1,23 +1,37 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
 import type { Account, Rules, Settings, Trade } from "@/lib/trading";
 
 export function useAccountData() {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: ["account-data"],
+    queryKey: ["account-data", user?.id],
+    enabled: !!user,
     queryFn: async () => {
-      const [{ data: accounts }, { data: settings }] = await Promise.all([
-        supabase.from("trading_accounts").select("*").order("created_at").limit(1),
+      const [{ data: profile }, { data: accounts }, { data: settings }] = await Promise.all([
+        supabase.from("profiles").select("id, active_account_id, display_name, email").eq("id", user!.id).maybeSingle(),
+        supabase.from("trading_accounts").select("*").order("created_at"),
         supabase.from("user_settings").select("*").maybeSingle(),
       ]);
-      const account = (accounts?.[0] ?? null) as Account | null;
+      const accountsList = (accounts ?? []) as Account[];
+      const activeId = (profile as any)?.active_account_id as string | null;
+      const account =
+        accountsList.find((a) => a.id === activeId) ?? accountsList[0] ?? null;
+
       let rules: Rules | null = null;
       if (account) {
         const { data: r } = await supabase
           .from("prop_firm_rules").select("*").eq("account_id", account.id).maybeSingle();
         rules = r as Rules | null;
       }
-      return { account, rules, settings: (settings ?? null) as Settings | null };
+      return {
+        profile,
+        accounts: accountsList,
+        account,
+        rules,
+        settings: (settings ?? null) as Settings | null,
+      };
     },
   });
 }

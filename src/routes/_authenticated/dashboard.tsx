@@ -26,8 +26,18 @@ function Dashboard() {
   const tradingDaysSet = useMemo(() => new Set(trades.map((t) => t.date)), [trades]);
   const tradingDays = tradingDaysSet.size;
 
-  if (isLoading || !data?.account || !data.rules) {
+  if (isLoading) {
     return <div className="p-8 font-mono text-xs text-muted-foreground animate-pulse">Loading account…</div>;
+  }
+  if (!data?.account || !data.rules) {
+    return (
+      <div className="p-8 max-w-2xl">
+        <div className="font-mono text-xs text-primary uppercase tracking-widest">// No account</div>
+        <h1 className="text-3xl font-bold mt-1">Set up your first trading account</h1>
+        <p className="text-sm text-muted-foreground mt-2">Head to <Link to="/accounts" className="text-primary underline">Accounts</Link> and describe your prop-firm setup in plain English — the AI will configure the rules for you.</p>
+        <Button asChild className="mt-4"><Link to="/accounts">Create account</Link></Button>
+      </div>
+    );
   }
   const { account, rules } = data;
   const { dailyLimit, maxLimit, remainingDaily, remainingMax, status } =

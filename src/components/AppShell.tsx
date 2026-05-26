@@ -1,13 +1,15 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
+import { AccountSwitcher } from "@/components/AccountSwitcher";
 import {
   LayoutDashboard, ClipboardCheck, BookOpen, Target, Calculator,
-  ShieldAlert, BarChart3, CalendarDays, Settings, Sparkles, LogOut, Upload, Terminal, NotebookPen,
+  ShieldAlert, BarChart3, CalendarDays, Settings, Sparkles, LogOut, Upload, Terminal, NotebookPen, Wallet,
 } from "lucide-react";
 
 const nav = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/accounts", label: "Accounts", icon: Wallet },
   { to: "/checklist", label: "NY Checklist", icon: ClipboardCheck },
   { to: "/journal", label: "Trade Journal", icon: BookOpen },
   { to: "/review", label: "Daily Review", icon: NotebookPen },
@@ -39,6 +41,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <div className="text-[10px] text-muted-foreground font-mono uppercase tracking-widest">Command Center</div>
             </div>
           </Link>
+        </div>
+        <div className="p-3 border-b border-border">
+          <AccountSwitcher />
         </div>
         <nav className="flex-1 overflow-y-auto p-2 space-y-0.5">
           {nav.map((n) => {
