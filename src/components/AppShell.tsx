@@ -1,13 +1,15 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
+import { AccountSwitcher } from "@/components/AccountSwitcher";
 import {
   LayoutDashboard, ClipboardCheck, BookOpen, Target, Calculator,
-  ShieldAlert, BarChart3, CalendarDays, Settings, Sparkles, LogOut, Upload, Terminal, NotebookPen,
+  ShieldAlert, BarChart3, CalendarDays, Settings, Sparkles, LogOut, Upload, Terminal, NotebookPen, Wallet,
 } from "lucide-react";
 
 const nav = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/accounts", label: "Accounts", icon: Wallet },
   { to: "/checklist", label: "NY Checklist", icon: ClipboardCheck },
   { to: "/journal", label: "Trade Journal", icon: BookOpen },
   { to: "/review", label: "Daily Review", icon: NotebookPen },
