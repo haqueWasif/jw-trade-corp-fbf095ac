@@ -11,8 +11,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Algo Dungeon — Trading Command Center" },
-      { name: "description", content: "Private prop-firm trading OS: PO3 execution planner, rule-breach prevention, journal, and analytics." },
+      { title: "JW Trade" },
+      { name: "description", content: "Private Trading Business Platform of JW Trade Group" },
+      { property: "og:title", content: "JW Trade" },
+      { name: "twitter:title", content: "JW Trade" },
+      { property: "og:description", content: "Private Trading Business Platform of JW Trade Group" },
+      { name: "twitter:description", content: "Private Trading Business Platform of JW Trade Group" },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/0bf3448d-2745-4c91-bd11-8925f5ff76c4" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/0bf3448d-2745-4c91-bd11-8925f5ff76c4" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:type", content: "website" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
