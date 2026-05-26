@@ -3,8 +3,8 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { AccountSwitcher } from "@/components/AccountSwitcher";
 import {
-  LayoutDashboard, ClipboardCheck, BookOpen, Target, Calculator,
-  ShieldAlert, BarChart3, CalendarDays, Settings, Sparkles, LogOut, Upload, Terminal, NotebookPen, Wallet,
+  LayoutDashboard, ClipboardCheck, BookOpen, Calculator,
+  ShieldAlert, BarChart3, CalendarDays, Settings, Sparkles, LogOut, Upload, NotebookPen, Wallet, Library,
 } from "lucide-react";
 
 const nav = [
@@ -13,7 +13,7 @@ const nav = [
   { to: "/checklist", label: "NY Checklist", icon: ClipboardCheck },
   { to: "/journal", label: "Trade Journal", icon: BookOpen },
   { to: "/review", label: "Daily Review", icon: NotebookPen },
-  { to: "/po3", label: "PO3 Playbook", icon: Target },
+  { to: "/playbook", label: "Strategy Playbook", icon: Library },
   { to: "/risk", label: "Risk Calculator", icon: Calculator },
   { to: "/rules", label: "Rules & Compliance", icon: ShieldAlert },
   { to: "/analytics", label: "Review & Analytics", icon: BarChart3 },
@@ -32,13 +32,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex">
       <aside className="w-64 shrink-0 border-r border-border bg-card/60 backdrop-blur sticky top-0 h-screen flex flex-col">
         <div className="p-4 border-b border-border">
-          <Link to="/dashboard" className="flex items-center gap-2">
-            <div className="size-9 rounded bg-primary/20 border border-primary/40 grid place-items-center glow-primary">
-              <Terminal className="size-4 text-primary" />
+          <Link to="/dashboard" className="flex items-center gap-2.5">
+            <div className="size-9 rounded bg-primary/20 border border-primary/40 grid place-items-center glow-primary font-display font-bold text-primary text-sm">
+              JW
             </div>
             <div>
-              <div className="font-display font-bold text-sm tracking-tight">ALGO DUNGEON</div>
-              <div className="text-[10px] text-muted-foreground font-mono uppercase tracking-widest">Command Center</div>
+              <div className="font-display font-bold text-sm tracking-tight">JW TRADE CORP</div>
+              <div className="text-[10px] text-muted-foreground font-mono uppercase tracking-widest">Trading Desk</div>
             </div>
           </Link>
         </div>
