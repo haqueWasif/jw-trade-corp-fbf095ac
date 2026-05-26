@@ -42,6 +42,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </Link>
         </div>
+        <div className="p-3 border-b border-border">
+          <AccountSwitcher />
+        </div>
         <nav className="flex-1 overflow-y-auto p-2 space-y-0.5">
           {nav.map((n) => {
             const active = pathname.startsWith(n.to);
