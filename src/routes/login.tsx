@@ -48,12 +48,12 @@ function LoginPage() {
     <div className="min-h-screen grid lg:grid-cols-2">
       <div className="hidden lg:flex flex-col justify-between p-12 bg-gradient-to-br from-card/80 to-background border-r border-border">
         <div className="flex items-center gap-3">
-          <div className="size-11 rounded bg-primary/20 border border-primary/40 grid place-items-center glow-primary">
-            <Terminal className="size-5 text-primary" />
+          <div className="size-11 rounded bg-primary/20 border border-primary/40 grid place-items-center glow-primary font-display font-bold text-primary">
+            JW
           </div>
           <div>
-            <div className="font-bold text-lg tracking-tight">ALGO DUNGEON</div>
-            <div className="text-[11px] text-muted-foreground font-mono uppercase tracking-widest">Trading Command Center</div>
+            <div className="font-bold text-lg tracking-tight">JW TRADE CORP</div>
+            <div className="text-[11px] text-muted-foreground font-mono uppercase tracking-widest">Trading Desk</div>
           </div>
         </div>
         <div>
@@ -62,12 +62,12 @@ function LoginPage() {
             Pass the challenge.<br />Survive your own mistakes.
           </h1>
           <p className="text-muted-foreground mt-4 max-w-md">
-            A private rule-protection system, PO3 execution planner, and trading journal built to keep you compliant with FundingPips and disciplined during the NY session.
+            A private rule-protection system, strategy playbook, and trading journal built to keep you compliant with your prop firm and disciplined during every session.
           </p>
           <div className="grid grid-cols-3 gap-3 mt-8 max-w-md">
             {[
               { Icon: Shield, t: "Rule Breach Engine" },
-              { Icon: Target, t: "PO3 Planner" },
+              { Icon: Target, t: "Strategy Playbook" },
               { Icon: TrendingUp, t: "Live Risk Tracker" },
             ].map(({ Icon, t }) => (
               <div key={t} className="panel p-3 text-center">
