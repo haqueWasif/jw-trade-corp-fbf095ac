@@ -1,0 +1,75 @@
+import { Link, useRouter, useRouterState } from "@tanstack/react-router";
+import { useAuth } from "@/lib/auth";
+import { Button } from "@/components/ui/button";
+import {
+  LayoutDashboard, ClipboardCheck, BookOpen, Target, Calculator,
+  ShieldAlert, BarChart3, CalendarDays, Settings, Sparkles, LogOut, Upload, Terminal,
+} from "lucide-react";
+
+const nav = [
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/checklist", label: "NY Checklist", icon: ClipboardCheck },
+  { to: "/journal", label: "Trade Journal", icon: BookOpen },
+  { to: "/po3", label: "PO3 Playbook", icon: Target },
+  { to: "/risk", label: "Risk Calculator", icon: Calculator },
+  { to: "/rules", label: "Rules & Compliance", icon: ShieldAlert },
+  { to: "/analytics", label: "Review & Analytics", icon: BarChart3 },
+  { to: "/calendar", label: "Calendar", icon: CalendarDays },
+  { to: "/coach", label: "AI Coach", icon: Sparkles },
+  { to: "/import", label: "Import", icon: Upload },
+  { to: "/settings", label: "Settings", icon: Settings },
+];
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const { user, signOut } = useAuth();
+  const router = useRouter();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  return (
+    <div className="min-h-screen flex">
+      <aside className="w-64 shrink-0 border-r border-border bg-card/60 backdrop-blur sticky top-0 h-screen flex flex-col">
+        <div className="p-4 border-b border-border">
+          <Link to="/dashboard" className="flex items-center gap-2">
+            <div className="size-9 rounded bg-primary/20 border border-primary/40 grid place-items-center glow-primary">
+              <Terminal className="size-4 text-primary" />
+            </div>
+            <div>
+              <div className="font-display font-bold text-sm tracking-tight">ALGO DUNGEON</div>
+              <div className="text-[10px] text-muted-foreground font-mono uppercase tracking-widest">Command Center</div>
+            </div>
+          </Link>
+        </div>
+        <nav className="flex-1 overflow-y-auto p-2 space-y-0.5">
+          {nav.map((n) => {
+            const active = pathname.startsWith(n.to);
+            const Icon = n.icon;
+            return (
+              <Link
+                key={n.to}
+                to={n.to}
+                className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors ${
+                  active ? "bg-primary/15 text-foreground border border-primary/30" : "text-muted-foreground hover:bg-accent/40 hover:text-foreground"
+                }`}
+              >
+                <Icon className="size-4" />
+                {n.label}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="p-3 border-t border-border">
+          <div className="text-xs text-muted-foreground mb-2 truncate font-mono">{user?.email}</div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full"
+            onClick={async () => { await signOut(); router.navigate({ to: "/login" }); }}
+          >
+            <LogOut className="size-3.5 mr-2" /> Sign out
+          </Button>
+        </div>
+      </aside>
+      <main className="flex-1 min-w-0">{children}</main>
+    </div>
+  );
+}
