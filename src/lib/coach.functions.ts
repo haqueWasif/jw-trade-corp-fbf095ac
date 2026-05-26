@@ -11,12 +11,20 @@ const PROMPT_MAP: Record<string, string> = {
   tomorrow_plan: "Generate a structured kill-zone plan for tomorrow based on last 5 sessions (bias, pairs, levels to watch).",
 };
 
+const AttachmentSchema = z.object({
+  name: z.string().max(200),
+  mimeType: z.string().max(100),
+  // base64 (no data: prefix). Limit ~12MB encoded.
+  dataBase64: z.string().min(10).max(16_000_000),
+});
+
 export const askCoach = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) =>
     z.object({
       action: z.enum(["today", "week", "mistake", "should_trade", "last_trade", "tomorrow_plan", "freeform"]),
-      prompt: z.string().max(2000).optional(),
+      prompt: z.string().max(4000).optional(),
+      attachments: z.array(AttachmentSchema).max(6).optional(),
     }).parse(input),
   )
   .handler(async ({ data, context }) => {
