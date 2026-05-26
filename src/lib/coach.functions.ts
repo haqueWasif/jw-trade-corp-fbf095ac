@@ -25,12 +25,21 @@ export const askCoach = createServerFn({ method: "POST" })
     if (!apiKey) throw new Error("AI not configured. LOVABLE_API_KEY missing.");
 
     // Pull recent context (last 30 trades, last 7 checklists, last 7 reviews)
+    const { data: profile } = await supabase.from("profiles").select("active_account_id").eq("id", userId).maybeSingle();
+    const activeId = (profile as any)?.active_account_id as string | null;
+
     const [{ data: trades }, { data: checklists }, { data: reviews }, { data: account }, { data: rules }, { data: settings }] = await Promise.all([
-      supabase.from("trades").select("*").order("date", { ascending: false }).order("time", { ascending: false }).limit(30),
+      (activeId
+        ? supabase.from("trades").select("*").eq("account_id", activeId).order("date", { ascending: false }).order("time", { ascending: false }).limit(30)
+        : supabase.from("trades").select("*").order("date", { ascending: false }).order("time", { ascending: false }).limit(30)),
       supabase.from("daily_checklists").select("*").order("date", { ascending: false }).limit(7),
       supabase.from("daily_reviews").select("*").order("date", { ascending: false }).limit(7),
-      supabase.from("trading_accounts").select("*").eq("user_id", userId).limit(1).maybeSingle(),
-      supabase.from("prop_firm_rules").select("*").eq("user_id", userId).limit(1).maybeSingle(),
+      (activeId
+        ? supabase.from("trading_accounts").select("*").eq("id", activeId).maybeSingle()
+        : supabase.from("trading_accounts").select("*").eq("user_id", userId).limit(1).maybeSingle()),
+      (activeId
+        ? supabase.from("prop_firm_rules").select("*").eq("account_id", activeId).maybeSingle()
+        : supabase.from("prop_firm_rules").select("*").eq("user_id", userId).limit(1).maybeSingle()),
       supabase.from("user_settings").select("*").eq("user_id", userId).maybeSingle(),
     ]);
 
