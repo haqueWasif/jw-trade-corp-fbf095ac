@@ -18,6 +18,7 @@ import { Route as AuthenticatedRulesRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedRiskRouteImport } from './routes/_authenticated/risk'
 import { Route as AuthenticatedReviewRouteImport } from './routes/_authenticated/review'
 import { Route as AuthenticatedPo3RouteImport } from './routes/_authenticated/po3'
+import { Route as AuthenticatedPlaybookRouteImport } from './routes/_authenticated/playbook'
 import { Route as AuthenticatedJournalRouteImport } from './routes/_authenticated/journal'
 import { Route as AuthenticatedImportRouteImport } from './routes/_authenticated/import'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -69,6 +70,11 @@ const AuthenticatedReviewRoute = AuthenticatedReviewRouteImport.update({
 const AuthenticatedPo3Route = AuthenticatedPo3RouteImport.update({
   id: '/po3',
   path: '/po3',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedPlaybookRoute = AuthenticatedPlaybookRouteImport.update({
+  id: '/playbook',
+  path: '/playbook',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedJournalRoute = AuthenticatedJournalRouteImport.update({
@@ -123,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/import': typeof AuthenticatedImportRoute
   '/journal': typeof AuthenticatedJournalRoute
+  '/playbook': typeof AuthenticatedPlaybookRoute
   '/po3': typeof AuthenticatedPo3Route
   '/review': typeof AuthenticatedReviewRoute
   '/risk': typeof AuthenticatedRiskRoute
@@ -141,6 +148,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/import': typeof AuthenticatedImportRoute
   '/journal': typeof AuthenticatedJournalRoute
+  '/playbook': typeof AuthenticatedPlaybookRoute
   '/po3': typeof AuthenticatedPo3Route
   '/review': typeof AuthenticatedReviewRoute
   '/risk': typeof AuthenticatedRiskRoute
@@ -161,6 +169,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/import': typeof AuthenticatedImportRoute
   '/_authenticated/journal': typeof AuthenticatedJournalRoute
+  '/_authenticated/playbook': typeof AuthenticatedPlaybookRoute
   '/_authenticated/po3': typeof AuthenticatedPo3Route
   '/_authenticated/review': typeof AuthenticatedReviewRoute
   '/_authenticated/risk': typeof AuthenticatedRiskRoute
@@ -181,6 +190,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/import'
     | '/journal'
+    | '/playbook'
     | '/po3'
     | '/review'
     | '/risk'
@@ -199,6 +209,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/import'
     | '/journal'
+    | '/playbook'
     | '/po3'
     | '/review'
     | '/risk'
@@ -218,6 +229,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/import'
     | '/_authenticated/journal'
+    | '/_authenticated/playbook'
     | '/_authenticated/po3'
     | '/_authenticated/review'
     | '/_authenticated/risk'
@@ -298,6 +310,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPo3RouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/playbook': {
+      id: '/_authenticated/playbook'
+      path: '/playbook'
+      fullPath: '/playbook'
+      preLoaderRoute: typeof AuthenticatedPlaybookRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/journal': {
       id: '/_authenticated/journal'
       path: '/journal'
@@ -366,6 +385,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedImportRoute: typeof AuthenticatedImportRoute
   AuthenticatedJournalRoute: typeof AuthenticatedJournalRoute
+  AuthenticatedPlaybookRoute: typeof AuthenticatedPlaybookRoute
   AuthenticatedPo3Route: typeof AuthenticatedPo3Route
   AuthenticatedReviewRoute: typeof AuthenticatedReviewRoute
   AuthenticatedRiskRoute: typeof AuthenticatedRiskRoute
@@ -382,6 +402,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedImportRoute: AuthenticatedImportRoute,
   AuthenticatedJournalRoute: AuthenticatedJournalRoute,
+  AuthenticatedPlaybookRoute: AuthenticatedPlaybookRoute,
   AuthenticatedPo3Route: AuthenticatedPo3Route,
   AuthenticatedReviewRoute: AuthenticatedReviewRoute,
   AuthenticatedRiskRoute: AuthenticatedRiskRoute,

@@ -1,6 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Card } from "@/components/ui/card";
-import { Target, Crosshair, Compass, AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
+import { Target, Crosshair, Compass, AlertTriangle, CheckCircle2, XCircle, ChevronLeft } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/po3")({ component: PO3 });
 
@@ -8,7 +8,10 @@ function PO3() {
   return (
     <div className="p-6 lg:p-8 space-y-6 max-w-5xl">
       <header>
-        <div className="font-mono text-xs text-primary uppercase tracking-widest">// Playbook</div>
+        <Link to="/playbook" className="font-mono text-xs text-muted-foreground hover:text-primary uppercase tracking-widest inline-flex items-center gap-1">
+          <ChevronLeft className="size-3" /> Strategy Playbook
+        </Link>
+        <div className="font-mono text-xs text-primary uppercase tracking-widest mt-2">// ICT / Smart Money</div>
         <h1 className="text-3xl font-bold mt-1">PO3 — Power of Three</h1>
         <p className="text-sm text-muted-foreground mt-1">Your NY-session execution model. Read before every session.</p>
       </header>

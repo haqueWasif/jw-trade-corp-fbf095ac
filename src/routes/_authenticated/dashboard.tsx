@@ -64,7 +64,7 @@ function Dashboard() {
     <div className="p-6 lg:p-8 space-y-6 max-w-[1600px]">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="font-mono text-xs text-primary uppercase tracking-widest">// Command Center</div>
+          <div className="font-mono text-xs text-primary uppercase tracking-widest">// JW Trade Corp · Trading Desk</div>
           <h1 className="text-3xl font-bold mt-1">{account.name}</h1>
           <div className="text-sm text-muted-foreground mt-1">
             {account.prop_firm} · {account.challenge_type} · <span className="text-foreground font-medium">{account.phase}</span>
