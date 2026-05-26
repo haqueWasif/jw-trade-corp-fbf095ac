@@ -12,7 +12,18 @@ import { fmtMoney } from "@/lib/trading";
 import { Terminal, Sparkles, Send, Loader2, Eye, TrendingUp, TrendingDown } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/shared/$token")({ component: SharedPage });
+export const Route = createFileRoute("/shared/$token")({
+  head: () => ({
+    meta: [
+      { title: "JW Trade Corp — Shared Trading Journal" },
+      { name: "description", content: "Read-only view of a JW Trade Corp trading journal." },
+      { property: "og:title", content: "JW Trade Corp — Shared Trading Journal" },
+      { property: "og:description", content: "Read-only view of a JW Trade Corp trading journal." },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: SharedPage,
+});
 
 function SharedPage() {
   const { token } = Route.useParams();
