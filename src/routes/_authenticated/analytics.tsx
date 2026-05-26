@@ -197,7 +197,7 @@ function DailyReviewForm({ userId }: { userId?: string }) {
       <div className="grid md:grid-cols-3 gap-3">
         {[
           ["Followed plan?", "followed_plan"],
-          ["Followed PO3?", "followed_po3"],
+          ["Followed strategy?", "followed_po3"],
           ["NY session only?", "ny_only"],
           ["Respected max trades?", "respected_max_trades"],
           ["Respected risk?", "respected_risk"],

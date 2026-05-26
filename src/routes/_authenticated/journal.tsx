@@ -97,7 +97,7 @@ function JournalPage() {
           <table className="w-full text-sm">
             <thead className="bg-muted/30 text-[11px] uppercase tracking-widest font-mono text-muted-foreground">
               <tr>
-                {["Date","Session","Pair","Dir","Setup","PO3","Entry","SL","TP","R","P/L","Grade","Rule","Plan"].map(h => (
+                {["Date","Session","Pair","Dir","Setup","Phase","Entry","SL","TP","R","P/L","Grade","Rule","Plan"].map(h => (
                   <th key={h} className="text-left px-3 py-2 font-medium whitespace-nowrap">{h}</th>
                 ))}
               </tr>
@@ -118,7 +118,7 @@ function JournalPage() {
                     <span className="ml-1 text-xs">{t.direction}</span>
                   </td>
                   <td className="px-3 py-2 text-xs">{t.setup_type}</td>
-                  <td className="px-3 py-2 text-xs">{t.po3_phase}</td>
+                  <td className="px-3 py-2 text-xs">{t.po3_phase ?? "—"}</td>
                   <td className="px-3 py-2 font-mono text-xs">{t.entry_price ?? "—"}</td>
                   <td className="px-3 py-2 font-mono text-xs">{t.stop_loss ?? "—"}</td>
                   <td className="px-3 py-2 font-mono text-xs">{t.take_profit ?? "—"}</td>
@@ -232,8 +232,10 @@ function NewTradeDialog({ accountId, onSaved }: { accountId?: string; onSaved: (
           <F l="Session"><Sel v={t.session} on={(v: string)=>setF("session", v)} opts={["NY AM","NY PM","London","Asia"]} /></F>
           <F l="Instrument"><Input value={t.instrument} onChange={(e)=>setF("instrument", e.target.value)} /></F>
           <F l="Direction"><Sel v={t.direction} on={(v: string)=>setF("direction", v)} opts={["Buy","Sell"]} /></F>
-          <F l="Setup type"><Input value={t.setup_type} onChange={(e)=>setF("setup_type", e.target.value)} /></F>
-          <F l="PO3 phase"><Sel v={t.po3_phase} on={(v: string)=>setF("po3_phase", v)} opts={["Accumulation","Manipulation","Distribution"]} /></F>
+          <F l="Setup / strategy"><Sel v={t.setup_type} on={(v: string)=>setF("setup_type", v)} opts={["PO3","BOS / CHoCH","Range Reversion","EMA Pullback","Breakout","Mean Reversion","Other"]} /></F>
+          {t.setup_type === "PO3" && (
+            <F l="PO3 phase"><Sel v={t.po3_phase} on={(v: string)=>setF("po3_phase", v)} opts={["Accumulation","Manipulation","Distribution"]} /></F>
+          )}
           <F l="HTF bias"><Input value={t.htf_bias} onChange={(e)=>setF("htf_bias", e.target.value)} /></F>
           <F l="Outcome"><Sel v={t.outcome} on={(v: string)=>setF("outcome", v)} opts={["Win","Loss","Breakeven"]} /></F>
         </div>

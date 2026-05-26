@@ -154,11 +154,11 @@ function ChecklistPage() {
         </Card>
 
         <Card className="p-5 space-y-3">
-          <Section title="PO3 Model" />
-          <Toggle k="po3_model_present" label="PO3 model present" c={c} set={set} required />
-          <Toggle k="accumulation_identified" label="Accumulation identified" c={c} set={set} />
-          <Toggle k="manipulation_identified" label="Manipulation / sweep" c={c} set={set} />
-          <Toggle k="distribution_confirmed" label="Distribution / displacement" c={c} set={set} />
+          <Section title="Strategy Model" />
+          <Toggle k="po3_model_present" label="Strategy model confirmed" c={c} set={set} required />
+          <Toggle k="accumulation_identified" label="Setup / accumulation identified" c={c} set={set} />
+          <Toggle k="manipulation_identified" label="Trigger / manipulation seen" c={c} set={set} />
+          <Toggle k="distribution_confirmed" label="Confirmation / displacement" c={c} set={set} />
           <Toggle k="entry_model_valid" label="Entry model valid" c={c} set={set} />
         </Card>
       </div>
