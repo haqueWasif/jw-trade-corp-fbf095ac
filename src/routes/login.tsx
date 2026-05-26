@@ -49,12 +49,12 @@ function LoginPage() {
     <div className="min-h-screen grid lg:grid-cols-2">
       <div className="hidden lg:flex flex-col justify-between p-12 bg-gradient-to-br from-card/80 to-background border-r border-border">
         <div className="flex items-center gap-3">
-          <div className="size-11 rounded bg-primary/20 border border-primary/40 grid place-items-center glow-primary font-display font-bold text-primary">
-            JW
+          <div className="size-12 rounded bg-background border border-primary/40 grid place-items-center glow-primary overflow-hidden">
+            <img src={jwLogo} alt="JW Trade Corp" className="size-full object-contain" />
           </div>
           <div>
-            <div className="font-bold text-lg tracking-tight">JW TRADE CORP</div>
-            <div className="text-[11px] text-muted-foreground font-mono uppercase tracking-widest">Trading Desk</div>
+            <div className="font-bold text-lg tracking-tight">JW TRADE</div>
+            <div className="text-[11px] text-muted-foreground font-mono uppercase tracking-widest">Jahir & Wasif Trade Corp</div>
           </div>
         </div>
         <div>
