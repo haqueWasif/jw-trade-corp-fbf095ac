@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Sparkles, Brain, Calendar, AlertTriangle, BarChart3, Lightbulb, Loader2, Send, Paperclip, X, FileText, Image as ImageIcon } from "lucide-react";
+import { Sparkles, Brain, Calendar, AlertTriangle, BarChart3, Lightbulb, Loader2, Send, Paperclip, X, FileText, Image as ImageIcon, Target } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { askCoach } from "@/lib/coach.functions";
 import { toast } from "sonner";
@@ -100,6 +100,25 @@ function CoachPage() {
           </Card>
         ))}
       </div>
+
+      <Card className="p-5 space-y-3 border-primary/50 bg-primary-soft/40">
+        <div className="flex items-center gap-2">
+          <Target className="size-4 text-primary" />
+          <div className="font-mono text-[10px] uppercase tracking-widest text-primary">Pre-trade analysis</div>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          About to take a trade? Drop your charts, technical/fundamental PDFs, and (optionally) your own written bias below.
+          The coach will validate your setup, score confluence, and give a TAKE / SKIP / WAIT verdict. If anything is missing, it will ask.
+        </p>
+        <Button
+          className="w-full"
+          disabled={!!busy}
+          onClick={() => run("pre_trade", prompt)}
+        >
+          {busy === "pre_trade" ? <Loader2 className="size-4 mr-2 animate-spin" /> : <Target className="size-4 mr-2" />}
+          Run pre-trade analysis (uses prompt + attachments below)
+        </Button>
+      </Card>
 
       <Card className="p-5 space-y-3">
         <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Ask anything · attach charts / market data</div>

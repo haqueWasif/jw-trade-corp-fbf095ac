@@ -9,6 +9,28 @@ const PROMPT_MAP: Record<string, string> = {
   should_trade: "Based on recent equity, emotion state, rule breaches, and today's checklist, advise whether to trade today.",
   last_trade: "Grade the most recent trade against the PO3 playbook (Accumulation/Manipulation/Distribution discipline, HTF bias alignment, risk).",
   tomorrow_plan: "Generate a structured kill-zone plan for tomorrow based on last 5 sessions (bias, pairs, levels to watch).",
+  pre_trade: `PRE-TRADE ANALYSIS MODE.
+
+The trader is about to take a position and wants your read BEFORE they pull the trigger. They may attach:
+- Chart screenshots (HTF + LTF)
+- Technical reports (PDF/doc)
+- Fundamental reports, news, COT, economic calendar (PDF/doc)
+- Their own written analysis / bias
+
+Your job:
+1. If you have ENOUGH context (charts or reports + instrument named): deliver a structured pre-trade read.
+2. If context is THIN (no charts, no reports, no instrument): ask 2-4 targeted questions before analyzing. Specifically request the missing pieces — "Please attach your HTF chart and any technical/fundamental report you have, or paste your written bias."
+
+When you analyze, output in this exact structure:
+- **Instrument & Bias** (HTF direction, why)
+- **Key Levels** (liquidity, FVG, OB, session highs/lows)
+- **Trade Idea** (entry zone, stop, target, R:R)
+- **Confluence Score** (X/10) — list confluences and conflicts
+- **Fundamental Check** (news risk, sentiment, anything from attached reports)
+- **Trader's Plan Critique** (if they shared their own analysis, validate or challenge it)
+- **Verdict** — TAKE / SKIP / WAIT, with one-line reason
+
+Be willing to say SKIP. Never validate a weak setup.`,
 };
 
 const AttachmentSchema = z.object({
@@ -22,7 +44,7 @@ export const askCoach = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) =>
     z.object({
-      action: z.enum(["today", "week", "mistake", "should_trade", "last_trade", "tomorrow_plan", "freeform"]),
+      action: z.enum(["today", "week", "mistake", "should_trade", "last_trade", "tomorrow_plan", "pre_trade", "freeform"]),
       prompt: z.string().max(4000).optional(),
       attachments: z.array(AttachmentSchema).max(6).optional(),
     }).parse(input),
