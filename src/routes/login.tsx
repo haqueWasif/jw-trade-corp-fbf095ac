@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Terminal, Shield, Target, TrendingUp } from "lucide-react";
+import jwLogo from "@/assets/jw-logo.png";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/login")({ component: LoginPage });
