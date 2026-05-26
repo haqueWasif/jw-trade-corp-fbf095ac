@@ -2,10 +2,12 @@ import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { AccountSwitcher } from "@/components/AccountSwitcher";
+import jwLogo from "@/assets/jw-logo.png";
 import {
   LayoutDashboard, ClipboardCheck, BookOpen, Calculator,
   ShieldAlert, BarChart3, CalendarDays, Settings, Sparkles, LogOut, Upload, NotebookPen, Wallet, Library,
 } from "lucide-react";
+
 
 const nav = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -33,13 +35,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <aside className="w-64 shrink-0 border-r border-border bg-card/60 backdrop-blur sticky top-0 h-screen flex flex-col">
         <div className="p-4 border-b border-border">
           <Link to="/dashboard" className="flex items-center gap-2.5">
-            <div className="size-9 rounded bg-primary/20 border border-primary/40 grid place-items-center glow-primary font-display font-bold text-primary text-sm">
-              JW
+            <div className="size-10 rounded bg-background border border-primary/40 grid place-items-center overflow-hidden glow-primary">
+              <img src={jwLogo} alt="JW Trade Corp" className="size-full object-contain" />
             </div>
             <div>
-              <div className="font-display font-bold text-sm tracking-tight">JW TRADE CORP</div>
-              <div className="text-[10px] text-muted-foreground font-mono uppercase tracking-widest">Trading Desk</div>
+              <div className="font-display font-bold text-sm tracking-tight">JW TRADE</div>
+              <div className="text-[10px] text-muted-foreground font-mono uppercase tracking-widest">Jahir & Wasif Trade Corp</div>
             </div>
+
           </Link>
         </div>
         <div className="p-3 border-b border-border">
