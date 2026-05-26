@@ -78,7 +78,7 @@ function ReviewPage() {
             ["ny_only","Traded NY only"],
             ["respected_max_trades","Respected max trades"],
             ["respected_risk","Respected risk %"],
-            ["followed_po3","Followed PO3 model"],
+            ["followed_po3","Followed strategy model"],
           ].map(([k, l]) => (
             <label key={k} className="flex items-center gap-2 text-sm">
               <Checkbox checked={!!r[k]} onCheckedChange={(v)=>f(k, !!v)} /> {l}
