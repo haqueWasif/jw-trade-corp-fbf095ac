@@ -1,52 +1,90 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Brain, Calendar, AlertTriangle, BarChart3, Lightbulb } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { Sparkles, Brain, Calendar, AlertTriangle, BarChart3, Lightbulb, Loader2, Send } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { askCoach } from "@/lib/coach.functions";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/coach")({ component: CoachPage });
 
 const actions = [
-  { Icon: Calendar, t: "Analyze today", d: "Summarize all trades and emotions from today's session." },
-  { Icon: BarChart3, t: "Analyze this week", d: "Weekly performance, pattern recognition, focus area." },
-  { Icon: AlertTriangle, t: "Find my biggest mistake", d: "Identify the most costly recurring error." },
-  { Icon: Brain, t: "Should I trade today?", d: "Combine checklist, equity, emotion, and news state." },
-  { Icon: Lightbulb, t: "Review last trade", d: "Grade the most recent trade against the PO3 playbook." },
-  { Icon: Sparkles, t: "Generate tomorrow's plan", d: "Build a kill-zone plan based on last 5 sessions." },
+  { Icon: Calendar, t: "Analyze today", action: "today" as const },
+  { Icon: BarChart3, t: "Analyze this week", action: "week" as const },
+  { Icon: AlertTriangle, t: "Find biggest mistake", action: "mistake" as const },
+  { Icon: Brain, t: "Should I trade today?", action: "should_trade" as const },
+  { Icon: Lightbulb, t: "Review last trade", action: "last_trade" as const },
+  { Icon: Sparkles, t: "Plan for tomorrow", action: "tomorrow_plan" as const },
 ];
 
 function CoachPage() {
+  const ask = useServerFn(askCoach);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [reply, setReply] = useState<string>("");
+  const [prompt, setPrompt] = useState("");
+
+  async function run(action: any, freePrompt?: string) {
+    setBusy(action);
+    setReply("");
+    try {
+      const r = await ask({ data: { action, prompt: freePrompt } });
+      setReply(r.reply);
+    } catch (e: any) {
+      toast.error(e?.message ?? "AI request failed");
+    } finally {
+      setBusy(null);
+    }
+  }
+
   return (
     <div className="p-6 lg:p-8 space-y-6 max-w-5xl">
       <header>
-        <div className="font-mono text-xs text-primary uppercase tracking-widest">// AI Coach (preview)</div>
+        <div className="font-mono text-xs text-primary uppercase tracking-widest">// AI Coach</div>
         <h1 className="text-3xl font-bold mt-1">AI Trading Coach</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Connect Lovable AI to unlock automated journal analysis, mistake pattern detection, and tomorrow's plan generation.
+          Powered by Gemini via Lovable AI. Reads your trades, checklists, and reviews.
         </p>
       </header>
 
-      <Card className="p-6 border-primary/40 bg-primary-soft">
-        <div className="flex items-start gap-3">
-          <Sparkles className="size-6 text-primary mt-0.5" />
-          <div className="flex-1">
-            <div className="font-semibold">Coming online soon</div>
-            <p className="text-sm text-muted-foreground mt-1">
-              All data ingested by the coach is already being captured in your journal, checklist, and daily reviews. When you're ready to enable AI analysis, just say "turn on the AI coach" and I'll wire Lovable AI in.
-            </p>
-          </div>
-        </div>
-      </Card>
-
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
         {actions.map((a) => (
-          <Card key={a.t} className="p-5 hover:border-primary/60 transition-colors">
+          <Card key={a.action} className="p-5 hover:border-primary/60 transition-colors">
             <a.Icon className="size-5 text-primary mb-2" />
-            <div className="font-semibold">{a.t}</div>
-            <p className="text-xs text-muted-foreground mt-1 mb-4">{a.d}</p>
-            <Button variant="outline" size="sm" disabled className="w-full">Enable AI coach to use</Button>
+            <div className="font-semibold mb-3">{a.t}</div>
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full"
+              disabled={!!busy}
+              onClick={() => run(a.action)}
+            >
+              {busy === a.action ? <Loader2 className="size-3.5 mr-2 animate-spin" /> : <Sparkles className="size-3.5 mr-2" />}
+              {busy === a.action ? "Thinking…" : "Run"}
+            </Button>
           </Card>
         ))}
       </div>
+
+      <Card className="p-5 space-y-3">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Ask anything</div>
+        <Textarea rows={3} placeholder="e.g. Should I increase my risk per trade to 1%?" value={prompt} onChange={(e)=>setPrompt(e.target.value)} />
+        <Button disabled={!!busy || !prompt.trim()} onClick={() => run("freeform", prompt)}>
+          {busy === "freeform" ? <Loader2 className="size-4 mr-2 animate-spin" /> : <Send className="size-4 mr-2" />}
+          Ask coach
+        </Button>
+      </Card>
+
+      {reply && (
+        <Card className="p-6 border-primary/40 bg-primary-soft">
+          <div className="flex items-center gap-2 mb-3">
+            <Sparkles className="size-4 text-primary" />
+            <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Coach response</div>
+          </div>
+          <div className="prose prose-sm prose-invert max-w-none whitespace-pre-wrap text-sm leading-relaxed">{reply}</div>
+        </Card>
+      )}
     </div>
   );
 }

@@ -161,6 +161,9 @@ function NewTradeDialog({ accountId, onSaved }: { accountId?: string; onSaved: (
   const { data: acc } = useAccountData();
   const [open, setOpen] = useState(false);
   const [t, setT] = useState<any>(blank());
+  const [shotBefore, setShotBefore] = useState<File | null>(null);
+  const [shotAfter, setShotAfter] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
   const settings = acc?.settings;
   const account = acc?.account;
   const rules = acc?.rules;
@@ -173,15 +176,27 @@ function NewTradeDialog({ accountId, onSaved }: { accountId?: string; onSaved: (
 
   function setF(k: string, v: any) { setT({ ...t, [k]: v }); }
 
+  async function uploadShot(file: File, userId: string, label: string): Promise<string | null> {
+    const ext = file.name.split(".").pop() ?? "png";
+    const path = `${userId}/${Date.now()}-${label}.${ext}`;
+    const { error } = await supabase.storage.from("trade-screenshots").upload(path, file, { upsert: false });
+    if (error) { toast.error(`${label} upload failed: ${error.message}`); return null; }
+    return path;
+  }
+
   async function save() {
     if (!accountId || !account) return;
+    setUploading(true);
     const numFields = ["entry_price","stop_loss","take_profit","position_size","risk_pct","risk_amount","reward_amount","planned_rr","exit_price","pnl","r_multiple"];
     const payload: any = { ...t, account_id: accountId, user_id: account.user_id };
     numFields.forEach((k) => { payload[k] = payload[k] === "" || payload[k] == null ? null : Number(payload[k]); });
     payload.pnl = payload.pnl ?? 0;
+
+    if (shotBefore) payload.screenshot_before = await uploadShot(shotBefore, account.user_id, "before");
+    if (shotAfter) payload.screenshot_after = await uploadShot(shotAfter, account.user_id, "after");
+
     const { error } = await supabase.from("trades").insert(payload);
-    if (error) return toast.error(error.message);
-    // update account balance/equity
+    if (error) { setUploading(false); return toast.error(error.message); }
     if (payload.pnl) {
       await supabase.from("trading_accounts").update({
         current_balance: account.current_balance + payload.pnl,
@@ -191,6 +206,8 @@ function NewTradeDialog({ accountId, onSaved }: { accountId?: string; onSaved: (
     toast.success("Trade logged");
     setOpen(false);
     setT(blank());
+    setShotBefore(null); setShotAfter(null);
+    setUploading(false);
     onSaved();
   }
 
@@ -252,9 +269,14 @@ function NewTradeDialog({ accountId, onSaved }: { accountId?: string; onSaved: (
         {t.rule_broken && <F l="Which rule"><Input value={t.which_rule} onChange={(e)=>setF("which_rule", e.target.value)} /></F>}
         <F l="Lesson learned"><Textarea rows={2} value={t.lesson} onChange={(e)=>setF("lesson", e.target.value)} /></F>
 
+        <div className="grid md:grid-cols-2 gap-3">
+          <F l="Screenshot (before)"><Input type="file" accept="image/*" onChange={(e)=>setShotBefore(e.target.files?.[0] ?? null)} /></F>
+          <F l="Screenshot (after)"><Input type="file" accept="image/*" onChange={(e)=>setShotAfter(e.target.files?.[0] ?? null)} /></F>
+        </div>
+
         <DialogFooter>
-          <Button variant="outline" onClick={()=>setOpen(false)}>Cancel</Button>
-          <Button onClick={save}>Log Trade</Button>
+          <Button variant="outline" onClick={()=>setOpen(false)} disabled={uploading}>Cancel</Button>
+          <Button onClick={save} disabled={uploading}>{uploading ? "Saving…" : "Log Trade"}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
