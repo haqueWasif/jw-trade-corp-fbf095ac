@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Sparkles, Brain, Calendar, AlertTriangle, BarChart3, Lightbulb, Loader2, Send, Paperclip, X, FileText, Image as ImageIcon } from "lucide-react";
+import { Sparkles, Brain, Calendar, AlertTriangle, BarChart3, Lightbulb, Loader2, Send, Paperclip, X, FileText, Image as ImageIcon, Target } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { askCoach } from "@/lib/coach.functions";
 import { toast } from "sonner";
