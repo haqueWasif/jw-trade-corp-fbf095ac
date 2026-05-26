@@ -2,10 +2,12 @@ import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { AccountSwitcher } from "@/components/AccountSwitcher";
+import jwLogo from "@/assets/jw-logo.png";
 import {
   LayoutDashboard, ClipboardCheck, BookOpen, Calculator,
   ShieldAlert, BarChart3, CalendarDays, Settings, Sparkles, LogOut, Upload, NotebookPen, Wallet, Library,
 } from "lucide-react";
+
 
 const nav = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
