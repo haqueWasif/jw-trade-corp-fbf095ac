@@ -6,7 +6,7 @@ export const Route = createFileRoute("/_authenticated/po3")({ component: PO3 });
 
 function PO3() {
   return (
-    <div className="p-6 lg:p-8 space-y-6 max-w-5xl">
+    <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-5xl">
       <header>
         <Link to="/playbook" className="font-mono text-xs text-muted-foreground hover:text-primary uppercase tracking-widest inline-flex items-center gap-1">
           <ChevronLeft className="size-3" /> Strategy Playbook

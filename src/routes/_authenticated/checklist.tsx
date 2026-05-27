@@ -100,7 +100,7 @@ function ChecklistPage() {
   if (loading) return <div className="p-8 font-mono text-xs text-muted-foreground animate-pulse">Loading…</div>;
 
   return (
-    <div className="p-6 lg:p-8 space-y-6 max-w-5xl">
+    <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-5xl">
       <header>
         <div className="font-mono text-xs text-primary uppercase tracking-widest">// Pre-Session</div>
         <h1 className="text-3xl font-bold mt-1">NY Session Checklist</h1>

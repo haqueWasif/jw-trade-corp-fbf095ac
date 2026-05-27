@@ -54,7 +54,7 @@ function AnalyticsPage() {
   const dailyData = Object.entries(stats.byDate).sort(([a],[b])=>a.localeCompare(b)).map(([d,p])=>({ date: d, pnl: Number(p.toFixed(2)) }));
 
   return (
-    <div className="p-6 lg:p-8 space-y-6 max-w-[1600px]">
+    <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-[1600px]">
       <header>
         <div className="font-mono text-xs text-primary uppercase tracking-widest">// Insights</div>
         <h1 className="text-3xl font-bold mt-1">Review & Analytics</h1>
