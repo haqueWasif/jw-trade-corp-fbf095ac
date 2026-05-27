@@ -110,7 +110,7 @@ function JournalPage() {
                 </td></tr>
               )}
               {filtered.map((t) => (
-                <tr key={t.id} className="border-t border-border hover:bg-accent/20">
+                <tr key={t.id} className="border-t border-border hover:bg-accent/30 cursor-pointer" onClick={() => setEditTrade(t)}>
                   <td className="px-3 py-2 whitespace-nowrap font-mono text-xs">{t.date}</td>
                   <td className="px-3 py-2 text-xs">{t.session}</td>
                   <td className="px-3 py-2 font-medium">{t.instrument}</td>
@@ -130,6 +130,20 @@ function JournalPage() {
                   <td className="px-3 py-2">{t.followed_plan ? "✓" : <Minus className="size-3 inline" />}</td>
                 </tr>
               ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+
+      {editTrade && (
+        <TradeDialog
+          accountId={acc?.account?.id}
+          trade={editTrade}
+          open={!!editTrade}
+          onOpenChange={(o) => !o && setEditTrade(null)}
+          onSaved={() => { qc.invalidateQueries({ queryKey: ["trades"] }); qc.invalidateQueries({ queryKey: ["account"] }); setEditTrade(null); }}
+        />
+      )}
             </tbody>
           </table>
         </div>
