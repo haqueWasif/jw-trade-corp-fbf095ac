@@ -21,6 +21,7 @@ type Check = {
   date: string;
   session: string;
   instrument: string;
+  strategy_model: string;
   htf_bias: string;
   daily_bias: string;
   news_checked: boolean;
@@ -42,10 +43,25 @@ type Check = {
   trade_allowed: boolean;
 };
 
+const STRATEGY_MODELS = [
+  "PO3 (Power of Three)",
+  "Silver Bullet",
+  "OB / FVG Entry",
+  "Liquidity Sweep + MSS",
+  "Judas Swing",
+  "SMC (Smart Money Concepts)",
+  "Supply & Demand",
+  "Breakout",
+  "Mean Reversion",
+  "Trend Continuation",
+  "Other",
+];
+
 const today = () => new Date().toISOString().slice(0, 10);
 
 const blank = (): Check => ({
   date: today(), session: "NY AM", instrument: "EURUSD",
+  strategy_model: "PO3 (Power of Three)",
   htf_bias: "", daily_bias: "Neutral",
   news_checked: false, red_news_avoided: false, liquidity_marked: false,
   asia_range_marked: false, london_manipulation_checked: false, po3_model_present: false,
@@ -166,7 +182,13 @@ function ChecklistPage() {
 
         <Card className="p-5 space-y-3">
           <Section title="Strategy Model" />
-          <Toggle k="po3_model_present" label="Strategy model confirmed" c={c} set={set} required />
+          <Field label="Which strategy / model">
+            <Select value={c.strategy_model} onValueChange={(v)=>set("strategy_model", v)}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>{STRATEGY_MODELS.map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent>
+            </Select>
+          </Field>
+          <Toggle k="po3_model_present" label="Strategy model confirmed on chart" c={c} set={set} required />
           <Toggle k="accumulation_identified" label="Setup / accumulation identified" c={c} set={set} />
           <Toggle k="manipulation_identified" label="Trigger / manipulation seen" c={c} set={set} />
           <Toggle k="distribution_confirmed" label="Confirmation / displacement" c={c} set={set} />
