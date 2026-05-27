@@ -17,6 +17,7 @@ import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedRulesRouteImport } from './routes/_authenticated/rules'
 import { Route as AuthenticatedRiskRouteImport } from './routes/_authenticated/risk'
 import { Route as AuthenticatedReviewRouteImport } from './routes/_authenticated/review'
+import { Route as AuthenticatedPreTradeRouteImport } from './routes/_authenticated/pre-trade'
 import { Route as AuthenticatedPo3RouteImport } from './routes/_authenticated/po3'
 import { Route as AuthenticatedPlaybookRouteImport } from './routes/_authenticated/playbook'
 import { Route as AuthenticatedJournalRouteImport } from './routes/_authenticated/journal'
@@ -65,6 +66,11 @@ const AuthenticatedRiskRoute = AuthenticatedRiskRouteImport.update({
 const AuthenticatedReviewRoute = AuthenticatedReviewRouteImport.update({
   id: '/review',
   path: '/review',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedPreTradeRoute = AuthenticatedPreTradeRouteImport.update({
+  id: '/pre-trade',
+  path: '/pre-trade',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedPo3Route = AuthenticatedPo3RouteImport.update({
@@ -131,6 +137,7 @@ export interface FileRoutesByFullPath {
   '/journal': typeof AuthenticatedJournalRoute
   '/playbook': typeof AuthenticatedPlaybookRoute
   '/po3': typeof AuthenticatedPo3Route
+  '/pre-trade': typeof AuthenticatedPreTradeRoute
   '/review': typeof AuthenticatedReviewRoute
   '/risk': typeof AuthenticatedRiskRoute
   '/rules': typeof AuthenticatedRulesRoute
@@ -150,6 +157,7 @@ export interface FileRoutesByTo {
   '/journal': typeof AuthenticatedJournalRoute
   '/playbook': typeof AuthenticatedPlaybookRoute
   '/po3': typeof AuthenticatedPo3Route
+  '/pre-trade': typeof AuthenticatedPreTradeRoute
   '/review': typeof AuthenticatedReviewRoute
   '/risk': typeof AuthenticatedRiskRoute
   '/rules': typeof AuthenticatedRulesRoute
@@ -171,6 +179,7 @@ export interface FileRoutesById {
   '/_authenticated/journal': typeof AuthenticatedJournalRoute
   '/_authenticated/playbook': typeof AuthenticatedPlaybookRoute
   '/_authenticated/po3': typeof AuthenticatedPo3Route
+  '/_authenticated/pre-trade': typeof AuthenticatedPreTradeRoute
   '/_authenticated/review': typeof AuthenticatedReviewRoute
   '/_authenticated/risk': typeof AuthenticatedRiskRoute
   '/_authenticated/rules': typeof AuthenticatedRulesRoute
@@ -192,6 +201,7 @@ export interface FileRouteTypes {
     | '/journal'
     | '/playbook'
     | '/po3'
+    | '/pre-trade'
     | '/review'
     | '/risk'
     | '/rules'
@@ -211,6 +221,7 @@ export interface FileRouteTypes {
     | '/journal'
     | '/playbook'
     | '/po3'
+    | '/pre-trade'
     | '/review'
     | '/risk'
     | '/rules'
@@ -231,6 +242,7 @@ export interface FileRouteTypes {
     | '/_authenticated/journal'
     | '/_authenticated/playbook'
     | '/_authenticated/po3'
+    | '/_authenticated/pre-trade'
     | '/_authenticated/review'
     | '/_authenticated/risk'
     | '/_authenticated/rules'
@@ -301,6 +313,13 @@ declare module '@tanstack/react-router' {
       path: '/review'
       fullPath: '/review'
       preLoaderRoute: typeof AuthenticatedReviewRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/pre-trade': {
+      id: '/_authenticated/pre-trade'
+      path: '/pre-trade'
+      fullPath: '/pre-trade'
+      preLoaderRoute: typeof AuthenticatedPreTradeRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/po3': {
@@ -387,6 +406,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedJournalRoute: typeof AuthenticatedJournalRoute
   AuthenticatedPlaybookRoute: typeof AuthenticatedPlaybookRoute
   AuthenticatedPo3Route: typeof AuthenticatedPo3Route
+  AuthenticatedPreTradeRoute: typeof AuthenticatedPreTradeRoute
   AuthenticatedReviewRoute: typeof AuthenticatedReviewRoute
   AuthenticatedRiskRoute: typeof AuthenticatedRiskRoute
   AuthenticatedRulesRoute: typeof AuthenticatedRulesRoute
@@ -404,6 +424,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedJournalRoute: AuthenticatedJournalRoute,
   AuthenticatedPlaybookRoute: AuthenticatedPlaybookRoute,
   AuthenticatedPo3Route: AuthenticatedPo3Route,
+  AuthenticatedPreTradeRoute: AuthenticatedPreTradeRoute,
   AuthenticatedReviewRoute: AuthenticatedReviewRoute,
   AuthenticatedRiskRoute: AuthenticatedRiskRoute,
   AuthenticatedRulesRoute: AuthenticatedRulesRoute,
@@ -423,3 +444,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

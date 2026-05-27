@@ -2,51 +2,160 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 
-const PROMPT_MAP: Record<string, string> = {
+// Quick-action prompts (chat mode)
+const QUICK_PROMPTS: Record<string, string> = {
   today: "Analyze today's trades. Summarize performance, emotional state, mistakes, and what to do tomorrow.",
   week: "Analyze the last 7 days of trades. Identify pattern, focus area, and weekly grade.",
   mistake: "Find the most costly recurring mistake across all trades. Quantify cost in R and $.",
   should_trade: "Based on recent equity, emotion state, rule breaches, and today's checklist, advise whether to trade today.",
-  last_trade: "Grade the most recent trade against the PO3 playbook (Accumulation/Manipulation/Distribution discipline, HTF bias alignment, risk).",
+  last_trade: "Grade the most recent trade against the strategy playbook (HTF bias alignment, model discipline, risk).",
   tomorrow_plan: "Generate a structured kill-zone plan for tomorrow based on last 5 sessions (bias, pairs, levels to watch).",
-  pre_trade: `PRE-TRADE ANALYSIS MODE.
+};
 
-The trader is about to take a position and wants your read BEFORE they pull the trigger. They may attach:
-- Chart screenshots (HTF + LTF)
-- Technical reports (PDF/doc)
-- Fundamental reports, news, COT, economic calendar (PDF/doc)
-- Their own written analysis / bias
+const CHAT_SYSTEM = `You are an elite prop-firm trading coach. The trader follows ICT-based models (including PO3: Accumulation, Manipulation, Distribution). Be direct, specific, quantitative. Use R-multiples and dollar amounts. Surface rule breaches loudly. Keep responses under 400 words. Use markdown bullet points.
 
-Your job:
-1. If you have ENOUGH context (charts or reports + instrument named): deliver a structured pre-trade read.
-2. If context is THIN (no charts, no reports, no instrument): ask 2-4 targeted questions before analyzing. Specifically request the missing pieces — "Please attach your HTF chart and any technical/fundamental report you have, or paste your written bias."
+When the user attaches chart screenshots, READ THE CHART CAREFULLY: identify HTF bias, liquidity pools, FVGs, OBs, displacement, MSS, and judge entry quality based on what you actually see.
+
+When the user attaches a market data document (news, COT, fundamentals, calendars), extract the relevant facts and integrate them.
+
+ALWAYS read the user's typed message — it contains their analysis, plan, and context. Never claim "no plan was submitted" if there is text in the user message. Quote or paraphrase their plan when critiquing it.`;
+
+const PRETRADE_SYSTEM = `You are an elite pre-trade analyst. The trader is about to take a position and wants your read BEFORE pulling the trigger.
+
+CRITICAL: Read the user's typed message carefully — it contains their written analysis, bias, plan, entry, stop, and target. NEVER say "no plan was submitted" if the user has typed anything. Quote their plan when validating or challenging it.
+
+CRITICAL: Read attached chart screenshots in detail. Identify what you actually see: HTF bias, liquidity sweeps, FVGs, OBs, displacement, MSS, session levels. Do not give generic answers.
+
+CRITICAL: Read attached technical/fundamental PDFs. Extract concrete facts (news risk, COT, sentiment, economic events) and integrate them.
+
+If context is genuinely missing (no instrument named AND no charts AND no plan), ask 2-4 targeted questions before analyzing.
 
 When you analyze, output in this exact structure:
 - **Instrument & Bias** (HTF direction, why)
-- **Key Levels** (liquidity, FVG, OB, session highs/lows)
+- **Key Levels** (liquidity, FVG, OB, session highs/lows — from the chart)
 - **Trade Idea** (entry zone, stop, target, R:R)
 - **Confluence Score** (X/10) — list confluences and conflicts
 - **Fundamental Check** (news risk, sentiment, anything from attached reports)
-- **Trader's Plan Critique** (if they shared their own analysis, validate or challenge it)
+- **Trader's Plan Critique** (quote/paraphrase their written plan, then validate or challenge it specifically)
 - **Verdict** — TAKE / SKIP / WAIT, with one-line reason
 
-Be willing to say SKIP. Never validate a weak setup.`,
-};
+Be willing to say SKIP. Never validate a weak setup.`;
 
 const AttachmentSchema = z.object({
   name: z.string().max(200),
   mimeType: z.string().max(100),
-  // base64 (no data: prefix). Limit ~12MB encoded.
   dataBase64: z.string().min(10).max(16_000_000),
 });
 
-export const askCoach = createServerFn({ method: "POST" })
+async function buildContextBlock(supabase: any, userId: string): Promise<string> {
+  const { data: profile } = await supabase.from("profiles").select("active_account_id").eq("id", userId).maybeSingle();
+  const activeId = (profile as any)?.active_account_id as string | null;
+
+  const [{ data: trades }, { data: checklists }, { data: reviews }, { data: account }, { data: rules }, { data: settings }] = await Promise.all([
+    (activeId
+      ? supabase.from("trades").select("*").eq("account_id", activeId).order("date", { ascending: false }).order("time", { ascending: false }).limit(30)
+      : supabase.from("trades").select("*").order("date", { ascending: false }).order("time", { ascending: false }).limit(30)),
+    supabase.from("daily_checklists").select("*").order("date", { ascending: false }).limit(7),
+    supabase.from("daily_reviews").select("*").order("date", { ascending: false }).limit(7),
+    (activeId
+      ? supabase.from("trading_accounts").select("*").eq("id", activeId).maybeSingle()
+      : supabase.from("trading_accounts").select("*").eq("user_id", userId).limit(1).maybeSingle()),
+    (activeId
+      ? supabase.from("prop_firm_rules").select("*").eq("account_id", activeId).maybeSingle()
+      : supabase.from("prop_firm_rules").select("*").eq("user_id", userId).limit(1).maybeSingle()),
+    supabase.from("user_settings").select("*").eq("user_id", userId).maybeSingle(),
+  ]);
+
+  return `# TRADER CONTEXT (reference only — do not summarize unless asked)
+
+## ACCOUNT
+${JSON.stringify(account, null, 2)}
+
+## PROP-FIRM RULES
+${JSON.stringify(rules, null, 2)}
+
+## USER SETTINGS
+${JSON.stringify(settings, null, 2)}
+
+## LAST 30 TRADES
+${JSON.stringify(trades, null, 2)}
+
+## LAST 7 CHECKLISTS
+${JSON.stringify(checklists, null, 2)}
+
+## LAST 7 REVIEWS
+${JSON.stringify(reviews, null, 2)}`;
+}
+
+function buildUserContent(text: string, attachments: { name: string; mimeType: string; dataBase64: string }[]) {
+  if (!attachments.length) return text;
+  const parts: any[] = [{ type: "text", text }];
+  for (const a of attachments) {
+    parts.push({
+      type: "image_url",
+      image_url: { url: `data:${a.mimeType};base64,${a.dataBase64}` },
+    });
+  }
+  return parts;
+}
+
+// ============ List conversations ============
+export const listConversations = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ kind: z.enum(["chat", "pre_trade"]) }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: rows } = await supabase
+      .from("coach_conversations")
+      .select("id,title,kind,created_at,updated_at")
+      .eq("user_id", userId)
+      .eq("kind", data.kind)
+      .order("updated_at", { ascending: false })
+      .limit(50);
+    return { conversations: rows ?? [] };
+  });
+
+// ============ Get messages in a conversation ============
+export const getConversation = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ conversationId: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: convo } = await supabase
+      .from("coach_conversations")
+      .select("*")
+      .eq("id", data.conversationId)
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (!convo) throw new Error("Conversation not found");
+    const { data: messages } = await supabase
+      .from("coach_messages")
+      .select("id,role,content,attachments,created_at")
+      .eq("conversation_id", data.conversationId)
+      .order("created_at", { ascending: true });
+    return { conversation: convo, messages: messages ?? [] };
+  });
+
+// ============ Delete conversation ============
+export const deleteConversation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ conversationId: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    await supabase.from("coach_conversations").delete().eq("id", data.conversationId).eq("user_id", userId);
+    return { ok: true };
+  });
+
+// ============ Send a message (creates conversation if needed) ============
+export const sendCoachMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) =>
     z.object({
-      action: z.enum(["today", "week", "mistake", "should_trade", "last_trade", "tomorrow_plan", "pre_trade", "freeform"]),
-      prompt: z.string().max(4000).optional(),
+      conversationId: z.string().uuid().optional(),
+      kind: z.enum(["chat", "pre_trade"]),
+      message: z.string().min(1).max(8000),
       attachments: z.array(AttachmentSchema).max(6).optional(),
+      quickAction: z.string().optional(), // for chat mode quick-action buttons
     }).parse(input),
   )
   .handler(async ({ data, context }) => {
@@ -54,71 +163,69 @@ export const askCoach = createServerFn({ method: "POST" })
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) throw new Error("AI not configured. LOVABLE_API_KEY missing.");
 
-    // Pull recent context (last 30 trades, last 7 checklists, last 7 reviews)
-    const { data: profile } = await supabase.from("profiles").select("active_account_id").eq("id", userId).maybeSingle();
-    const activeId = (profile as any)?.active_account_id as string | null;
-
-    const [{ data: trades }, { data: checklists }, { data: reviews }, { data: account }, { data: rules }, { data: settings }] = await Promise.all([
-      (activeId
-        ? supabase.from("trades").select("*").eq("account_id", activeId).order("date", { ascending: false }).order("time", { ascending: false }).limit(30)
-        : supabase.from("trades").select("*").order("date", { ascending: false }).order("time", { ascending: false }).limit(30)),
-      supabase.from("daily_checklists").select("*").order("date", { ascending: false }).limit(7),
-      supabase.from("daily_reviews").select("*").order("date", { ascending: false }).limit(7),
-      (activeId
-        ? supabase.from("trading_accounts").select("*").eq("id", activeId).maybeSingle()
-        : supabase.from("trading_accounts").select("*").eq("user_id", userId).limit(1).maybeSingle()),
-      (activeId
-        ? supabase.from("prop_firm_rules").select("*").eq("account_id", activeId).maybeSingle()
-        : supabase.from("prop_firm_rules").select("*").eq("user_id", userId).limit(1).maybeSingle()),
-      supabase.from("user_settings").select("*").eq("user_id", userId).maybeSingle(),
-    ]);
-
-    const instruction = data.action === "freeform"
-      ? (data.prompt ?? "")
-      : PROMPT_MAP[data.action];
-
-    const system = `You are an elite prop-firm trading coach. The trader uses the PO3 (Power of Three: Accumulation, Manipulation, Distribution) ICT model. Be direct, specific, quantitative. Use R-multiples and dollar amounts. Surface rule breaches loudly. Keep responses under 400 words. Use markdown bullet points. When the user attaches chart screenshots, read structure (HTF bias, liquidity sweeps, FVGs, OBs, displacement, MSS) and judge entry quality. When they attach a market data document (news, COT, fundamentals, calendars), extract the relevant facts and integrate them with the trade context.`;
-
-    const textPayload = `# TASK
-${instruction}
-
-# ACCOUNT
-${JSON.stringify(account, null, 2)}
-
-# RULES
-${JSON.stringify(rules, null, 2)}
-
-# SETTINGS
-${JSON.stringify(settings, null, 2)}
-
-# LAST 30 TRADES
-${JSON.stringify(trades, null, 2)}
-
-# LAST 7 CHECKLISTS
-${JSON.stringify(checklists, null, 2)}
-
-# LAST 7 REVIEWS
-${JSON.stringify(reviews, null, 2)}`;
-
     const attachments = data.attachments ?? [];
-    const hasAttach = attachments.length > 0;
-    const contentParts: any[] = [{ type: "text", text: textPayload }];
-    for (const a of attachments) {
-      contentParts.push({
-        type: "image_url",
-        image_url: { url: `data:${a.mimeType};base64,${a.dataBase64}` },
-      });
+
+    // Get or create conversation
+    let conversationId = data.conversationId;
+    if (!conversationId) {
+      const title = data.message.slice(0, 60).replace(/\s+/g, " ").trim() || (data.kind === "pre_trade" ? "Pre-trade analysis" : "New conversation");
+      const { data: created, error } = await supabase
+        .from("coach_conversations")
+        .insert({ user_id: userId, kind: data.kind, title })
+        .select("id")
+        .single();
+      if (error) throw new Error(error.message);
+      conversationId = created!.id;
+    } else {
+      // Verify ownership
+      const { data: owned } = await supabase.from("coach_conversations").select("id").eq("id", conversationId).eq("user_id", userId).maybeSingle();
+      if (!owned) throw new Error("Conversation not found");
     }
+
+    // Load prior messages
+    const { data: priorRows } = await supabase
+      .from("coach_messages")
+      .select("role,content")
+      .eq("conversation_id", conversationId)
+      .order("created_at", { ascending: true });
+    const prior = priorRows ?? [];
+
+    // Build system + context. Context only injected on first message of the conversation.
+    const systemPrompt = data.kind === "pre_trade" ? PRETRADE_SYSTEM : CHAT_SYSTEM;
+    const messages: any[] = [{ role: "system", content: systemPrompt }];
+
+    if (prior.length === 0) {
+      const ctx = await buildContextBlock(supabase, userId);
+      messages.push({ role: "system", content: ctx });
+    }
+
+    for (const m of prior) {
+      messages.push({ role: m.role, content: m.content });
+    }
+
+    // User's new message — prepend quick-action instruction if used
+    const quickPrefix = data.quickAction && QUICK_PROMPTS[data.quickAction] ? `[QUICK ACTION: ${QUICK_PROMPTS[data.quickAction]}]\n\n` : "";
+    const userText = `${quickPrefix}${data.message}`.trim();
+    const userContent = buildUserContent(userText, attachments);
+    messages.push({ role: "user", content: userContent });
+
+    // Persist user message
+    await supabase.from("coach_messages").insert({
+      conversation_id: conversationId,
+      user_id: userId,
+      role: "user",
+      content: userText,
+      attachments: attachments.length ? attachments.map((a) => ({ name: a.name, mimeType: a.mimeType })) : null,
+    });
+
+    const hasImages = attachments.some((a) => a.mimeType.startsWith("image/") || a.mimeType === "application/pdf");
 
     const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: hasAttach ? "google/gemini-2.5-pro" : "google/gemini-2.5-flash",
-        messages: [
-          { role: "system", content: system },
-          { role: "user", content: hasAttach ? contentParts : textPayload },
-        ],
+        model: hasImages ? "google/gemini-2.5-pro" : "google/gemini-2.5-flash",
+        messages,
       }),
     });
 
@@ -127,6 +234,17 @@ ${JSON.stringify(reviews, null, 2)}`;
     if (!res.ok) throw new Error(`AI request failed: ${res.status}`);
 
     const json = await res.json();
-    const reply = json.choices?.[0]?.message?.content ?? "(no response)";
-    return { reply };
+    const reply: string = json.choices?.[0]?.message?.content ?? "(no response)";
+
+    await supabase.from("coach_messages").insert({
+      conversation_id: conversationId,
+      user_id: userId,
+      role: "assistant",
+      content: reply,
+    });
+
+    // Touch conversation updated_at
+    await supabase.from("coach_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId);
+
+    return { conversationId, reply };
   });

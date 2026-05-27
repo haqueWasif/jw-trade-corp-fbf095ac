@@ -1,30 +1,36 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Sparkles, Brain, Calendar, AlertTriangle, BarChart3, Lightbulb, Loader2, Send, Paperclip, X, FileText, Image as ImageIcon, Target } from "lucide-react";
+import {
+  Sparkles, Brain, Calendar, AlertTriangle, BarChart3, Lightbulb, Loader2, Send,
+  Paperclip, X, FileText, Image as ImageIcon, Plus, Trash2, MessageSquare,
+} from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
-import { askCoach } from "@/lib/coach.functions";
+import { listConversations, getConversation, sendCoachMessage, deleteConversation } from "@/lib/coach.functions";
 import { toast } from "sonner";
+import ReactMarkdown from "react-markdown";
 
 export const Route = createFileRoute("/_authenticated/coach")({ component: CoachPage });
 
-const actions = [
-  { Icon: Calendar, t: "Analyze today", action: "today" as const },
-  { Icon: BarChart3, t: "Analyze this week", action: "week" as const },
-  { Icon: AlertTriangle, t: "Find biggest mistake", action: "mistake" as const },
-  { Icon: Brain, t: "Should I trade today?", action: "should_trade" as const },
-  { Icon: Lightbulb, t: "Review last trade", action: "last_trade" as const },
-  { Icon: Sparkles, t: "Plan for tomorrow", action: "tomorrow_plan" as const },
+const quickActions = [
+  { Icon: Calendar, label: "Analyze today", action: "today", prompt: "Analyze today's trades for me." },
+  { Icon: BarChart3, label: "Analyze this week", action: "week", prompt: "Analyze the last 7 days." },
+  { Icon: AlertTriangle, label: "Biggest mistake", action: "mistake", prompt: "What's my biggest recurring mistake?" },
+  { Icon: Brain, label: "Should I trade today?", action: "should_trade", prompt: "Should I trade today?" },
+  { Icon: Lightbulb, label: "Review last trade", action: "last_trade", prompt: "Review my last trade." },
+  { Icon: Sparkles, label: "Plan tomorrow", action: "tomorrow_plan", prompt: "Plan tomorrow's session." },
 ];
 
 type Attach = { name: string; mimeType: string; dataBase64: string; size: number };
+type Msg = { id: string; role: string; content: string; attachments: any; created_at: string };
+type Convo = { id: string; title: string; kind: string; updated_at: string };
 
 const MAX_FILES = 6;
-const MAX_BYTES = 10 * 1024 * 1024; // 10 MB per file
+const MAX_BYTES = 10 * 1024 * 1024;
 
 async function fileToAttach(f: File): Promise<Attach> {
   const buf = await f.arrayBuffer();
@@ -38,99 +44,203 @@ async function fileToAttach(f: File): Promise<Attach> {
 }
 
 function CoachPage() {
-  const ask = useServerFn(askCoach);
-  const [busy, setBusy] = useState<string | null>(null);
-  const [reply, setReply] = useState<string>("");
-  const [prompt, setPrompt] = useState("");
-  const [files, setFiles] = useState<Attach[]>([]);
+  const list = useServerFn(listConversations);
+  const get = useServerFn(getConversation);
+  const send = useServerFn(sendCoachMessage);
+  const del = useServerFn(deleteConversation);
 
-  async function onPickFiles(list: FileList | null) {
-    if (!list) return;
-    const incoming = Array.from(list);
-    const next: Attach[] = [...files];
-    for (const f of incoming) {
+  const [convos, setConvos] = useState<Convo[]>([]);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [messages, setMessages] = useState<Msg[]>([]);
+  const [input, setInput] = useState("");
+  const [files, setFiles] = useState<Attach[]>([]);
+  const [busy, setBusy] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  async function refreshConvos() {
+    try {
+      const r = await list({ data: { kind: "chat" } });
+      setConvos(r.conversations as Convo[]);
+    } catch (e: any) { toast.error(e?.message ?? "Failed to load history"); }
+  }
+
+  async function openConvo(id: string) {
+    setActiveId(id);
+    try {
+      const r = await get({ data: { conversationId: id } });
+      setMessages(r.messages as Msg[]);
+    } catch (e: any) { toast.error(e?.message ?? "Failed to load conversation"); }
+  }
+
+  function newConvo() {
+    setActiveId(null);
+    setMessages([]);
+    setInput("");
+    setFiles([]);
+  }
+
+  useEffect(() => { refreshConvos(); }, []);
+  useEffect(() => { scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" }); }, [messages, busy]);
+
+  async function onPickFiles(l: FileList | null) {
+    if (!l) return;
+    const next = [...files];
+    for (const f of Array.from(l)) {
       if (next.length >= MAX_FILES) { toast.error(`Max ${MAX_FILES} files`); break; }
       if (f.size > MAX_BYTES) { toast.error(`${f.name} > 10MB`); continue; }
       const ok = f.type.startsWith("image/") || f.type === "application/pdf";
-      if (!ok) { toast.error(`${f.name}: only images or PDFs`); continue; }
+      if (!ok) { toast.error(`${f.name}: images or PDFs only`); continue; }
       next.push(await fileToAttach(f));
     }
     setFiles(next);
   }
 
-  async function run(action: any, freePrompt?: string) {
-    setBusy(action);
-    setReply("");
+  async function submit(messageOverride?: string, quickAction?: string) {
+    const text = (messageOverride ?? input).trim();
+    if (!text && files.length === 0) return;
+    setBusy(true);
+    // Optimistic user message
+    const optimistic: Msg = {
+      id: `tmp-${Date.now()}`, role: "user", content: text,
+      attachments: files.map((f) => ({ name: f.name, mimeType: f.mimeType })),
+      created_at: new Date().toISOString(),
+    };
+    setMessages((m) => [...m, optimistic]);
+    const attachToSend = files.map(({ name, mimeType, dataBase64 }) => ({ name, mimeType, dataBase64 }));
+    setInput("");
+    setFiles([]);
     try {
-      const attachments = files.map(({ name, mimeType, dataBase64 }) => ({ name, mimeType, dataBase64 }));
-      const r = await ask({ data: { action, prompt: freePrompt, attachments: attachments.length ? attachments : undefined } });
-      setReply(r.reply);
+      const r = await send({ data: {
+        conversationId: activeId ?? undefined,
+        kind: "chat",
+        message: text || "(see attachments)",
+        attachments: attachToSend.length ? attachToSend : undefined,
+        quickAction,
+      } });
+      if (!activeId) setActiveId(r.conversationId);
+      // Reload messages from server to get persisted ids
+      const fresh = await get({ data: { conversationId: r.conversationId } });
+      setMessages(fresh.messages as Msg[]);
+      refreshConvos();
     } catch (e: any) {
       toast.error(e?.message ?? "AI request failed");
+      setMessages((m) => m.filter((x) => x.id !== optimistic.id));
     } finally {
-      setBusy(null);
+      setBusy(false);
     }
   }
 
+  async function removeConvo(id: string) {
+    if (!confirm("Delete this conversation?")) return;
+    try {
+      await del({ data: { conversationId: id } });
+      if (activeId === id) newConvo();
+      refreshConvos();
+    } catch (e: any) { toast.error(e?.message ?? "Delete failed"); }
+  }
+
   return (
-    <div className="p-6 lg:p-8 space-y-6 max-w-5xl">
-      <header>
-        <div className="font-mono text-xs text-primary uppercase tracking-widest">// AI Coach</div>
-        <h1 className="text-3xl font-bold mt-1">AI Trading Coach</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Reads your trades, checklists, and reviews. Attach chart screenshots or market-data PDFs for deeper analysis.
-        </p>
-      </header>
-
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {actions.map((a) => (
-          <Card key={a.action} className="p-5 hover:border-primary/60 transition-colors">
-            <a.Icon className="size-5 text-primary mb-2" />
-            <div className="font-semibold mb-3">{a.t}</div>
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full"
-              disabled={!!busy}
-              onClick={() => run(a.action)}
-            >
-              {busy === a.action ? <Loader2 className="size-3.5 mr-2 animate-spin" /> : <Sparkles className="size-3.5 mr-2" />}
-              {busy === a.action ? "Thinking…" : "Run"}
-            </Button>
-          </Card>
-        ))}
-      </div>
-
-      <Card className="p-5 space-y-3 border-primary/50 bg-primary-soft/40">
-        <div className="flex items-center gap-2">
-          <Target className="size-4 text-primary" />
-          <div className="font-mono text-[10px] uppercase tracking-widest text-primary">Pre-trade analysis</div>
+    <div className="flex h-screen">
+      {/* History sidebar */}
+      <aside className="w-72 shrink-0 border-r border-border bg-card/40 flex flex-col">
+        <div className="p-4 border-b border-border">
+          <div className="font-mono text-[10px] uppercase tracking-widest text-primary mb-2">// AI Coach</div>
+          <Button size="sm" className="w-full" onClick={newConvo}>
+            <Plus className="size-3.5 mr-1.5" /> New chat
+          </Button>
         </div>
-        <p className="text-xs text-muted-foreground">
-          About to take a trade? Drop your charts, technical/fundamental PDFs, and (optionally) your own written bias below.
-          The coach will validate your setup, score confluence, and give a TAKE / SKIP / WAIT verdict. If anything is missing, it will ask.
-        </p>
-        <Button
-          className="w-full"
-          disabled={!!busy}
-          onClick={() => run("pre_trade", prompt)}
-        >
-          {busy === "pre_trade" ? <Loader2 className="size-4 mr-2 animate-spin" /> : <Target className="size-4 mr-2" />}
-          Run pre-trade analysis (uses prompt + attachments below)
-        </Button>
-      </Card>
+        <div className="flex-1 overflow-y-auto p-2 space-y-1">
+          {convos.length === 0 && (
+            <div className="text-xs text-muted-foreground p-3">No conversations yet.</div>
+          )}
+          {convos.map((c) => (
+            <div
+              key={c.id}
+              className={`group flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs cursor-pointer ${
+                activeId === c.id ? "bg-primary/15 border border-primary/30" : "hover:bg-accent/40"
+              }`}
+              onClick={() => openConvo(c.id)}
+            >
+              <MessageSquare className="size-3 shrink-0 text-muted-foreground" />
+              <div className="flex-1 truncate">{c.title}</div>
+              <button
+                className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive"
+                onClick={(e) => { e.stopPropagation(); removeConvo(c.id); }}
+              >
+                <Trash2 className="size-3" />
+              </button>
+            </div>
+          ))}
+        </div>
+      </aside>
 
-      <Card className="p-5 space-y-3">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Ask anything · attach charts / market data</div>
-        <Textarea rows={3} placeholder="e.g. Here's my EURUSD 5m chart — did I take this entry correctly per PO3?" value={prompt} onChange={(e)=>setPrompt(e.target.value)} />
+      {/* Chat area */}
+      <div className="flex-1 flex flex-col min-w-0">
+        <header className="p-4 border-b border-border">
+          <h1 className="text-xl font-bold">AI Trading Coach</h1>
+          <p className="text-xs text-muted-foreground">Chat with full memory. Reads your trades, checklists, reviews. Attach charts or PDFs.</p>
+        </header>
 
-        <div className="space-y-2">
-          <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer hover:text-primary w-fit">
-            <Paperclip className="size-3.5" />
-            <span>Attach images or PDFs (max {MAX_FILES}, 10MB each)</span>
-            <Input type="file" multiple accept="image/*,application/pdf" className="hidden" onChange={(e)=>onPickFiles(e.target.files)} />
-          </label>
+        <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-4">
+          {messages.length === 0 && (
+            <div className="max-w-2xl mx-auto space-y-4">
+              <Card className="p-5">
+                <div className="font-semibold mb-3">Start with a quick action</div>
+                <div className="grid grid-cols-2 gap-2">
+                  {quickActions.map((a) => (
+                    <Button
+                      key={a.action}
+                      variant="outline"
+                      size="sm"
+                      disabled={busy}
+                      className="justify-start"
+                      onClick={() => submit(a.prompt, a.action)}
+                    >
+                      <a.Icon className="size-3.5 mr-2 text-primary" />
+                      {a.label}
+                    </Button>
+                  ))}
+                </div>
+              </Card>
+              <p className="text-center text-xs text-muted-foreground">
+                Or type a question below. Attach screenshots or PDFs for chart / market analysis.
+              </p>
+            </div>
+          )}
 
+          {messages.map((m) => (
+            <div key={m.id} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+              <div className={`max-w-[80%] rounded-lg p-4 ${
+                m.role === "user" ? "bg-primary/15 border border-primary/30" : "bg-card border border-border"
+              }`}>
+                {m.attachments && Array.isArray(m.attachments) && m.attachments.length > 0 && (
+                  <div className="flex flex-wrap gap-1 mb-2">
+                    {m.attachments.map((a: any, i: number) => (
+                      <Badge key={i} variant="outline" className="gap-1 text-[10px]">
+                        {a.mimeType?.startsWith("image/") ? <ImageIcon className="size-2.5" /> : <FileText className="size-2.5" />}
+                        {a.name}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+                <div className="prose prose-sm prose-invert max-w-none text-sm">
+                  <ReactMarkdown>{m.content}</ReactMarkdown>
+                </div>
+              </div>
+            </div>
+          ))}
+
+          {busy && (
+            <div className="flex justify-start">
+              <div className="bg-card border border-border rounded-lg p-4 flex items-center gap-2 text-sm text-muted-foreground">
+                <Loader2 className="size-4 animate-spin" /> Coach is thinking…
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Composer */}
+        <div className="border-t border-border p-4 space-y-2">
           {files.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {files.map((f, i) => (
@@ -144,23 +254,25 @@ function CoachPage() {
               ))}
             </div>
           )}
-        </div>
-
-        <Button disabled={!!busy || (!prompt.trim() && files.length === 0)} onClick={() => run("freeform", prompt)}>
-          {busy === "freeform" ? <Loader2 className="size-4 mr-2 animate-spin" /> : <Send className="size-4 mr-2" />}
-          Ask coach
-        </Button>
-      </Card>
-
-      {reply && (
-        <Card className="p-6 border-primary/40 bg-primary-soft">
-          <div className="flex items-center gap-2 mb-3">
-            <Sparkles className="size-4 text-primary" />
-            <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Coach response</div>
+          <div className="flex gap-2">
+            <label className="flex items-center justify-center size-10 rounded-md border border-input cursor-pointer hover:bg-accent shrink-0">
+              <Paperclip className="size-4 text-muted-foreground" />
+              <Input type="file" multiple accept="image/*,application/pdf" className="hidden" onChange={(e)=>onPickFiles(e.target.files)} />
+            </label>
+            <Textarea
+              rows={2}
+              placeholder="Ask anything… (Shift+Enter for new line)"
+              value={input}
+              onChange={(e)=>setInput(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }}
+              className="resize-none"
+            />
+            <Button disabled={busy || (!input.trim() && files.length === 0)} onClick={() => submit()}>
+              {busy ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
+            </Button>
           </div>
-          <div className="prose prose-sm prose-invert max-w-none whitespace-pre-wrap text-sm leading-relaxed">{reply}</div>
-        </Card>
-      )}
+        </div>
+      </div>
     </div>
   );
 }

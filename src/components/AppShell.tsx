@@ -5,7 +5,7 @@ import { AccountSwitcher } from "@/components/AccountSwitcher";
 import jwLogo from "@/assets/jw-logo.png";
 import {
   LayoutDashboard, ClipboardCheck, BookOpen, Calculator,
-  ShieldAlert, BarChart3, CalendarDays, Settings, Sparkles, LogOut, Upload, NotebookPen, Wallet, Library,
+  ShieldAlert, BarChart3, CalendarDays, Settings, Sparkles, LogOut, Upload, NotebookPen, Wallet, Library, Target,
 } from "lucide-react";
 
 
@@ -20,7 +20,8 @@ const nav = [
   { to: "/rules", label: "Rules & Compliance", icon: ShieldAlert },
   { to: "/analytics", label: "Review & Analytics", icon: BarChart3 },
   { to: "/calendar", label: "Calendar", icon: CalendarDays },
-  { to: "/coach", label: "AI Coach", icon: Sparkles },
+  { to: "/pre-trade", label: "Pre-Trade Analysis", icon: Target },
+  { to: "/coach", label: "AI Coach Chat", icon: Sparkles },
   { to: "/import", label: "Import", icon: Upload },
   { to: "/settings", label: "Settings", icon: Settings },
 ];
