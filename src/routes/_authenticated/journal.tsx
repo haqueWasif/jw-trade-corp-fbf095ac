@@ -35,6 +35,21 @@ const blank = () => ({
   emotion_before: "Calm", emotion_during: "Calm", emotion_after: "Calm",
   mistakes: "", rule_broken: false, which_rule: "", lesson: "",
   grade: "B", followed_plan: true,
+  time: new Date().toTimeString().slice(0, 5),
+  session: "NY AM",
+  instrument: "EURUSD",
+  direction: "Buy",
+  setup_type: "PO3",
+  po3_phase: "Distribution",
+  htf_bias: "",
+  entry_reason: "",
+  entry_price: "" as any, stop_loss: "" as any, take_profit: "" as any,
+  position_size: "" as any, risk_pct: "" as any, risk_amount: "" as any,
+  reward_amount: "" as any, planned_rr: "" as any, exit_price: "" as any,
+  pnl: 0, r_multiple: "" as any, outcome: "Win",
+  emotion_before: "Calm", emotion_during: "Calm", emotion_after: "Calm",
+  mistakes: "", rule_broken: false, which_rule: "", lesson: "",
+  grade: "B", followed_plan: true,
 });
 
 function JournalPage() {
