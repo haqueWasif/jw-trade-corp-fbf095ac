@@ -40,6 +40,7 @@ function SharedPage() {
   const [prompt, setPrompt] = useState("");
   const [reply, setReply] = useState("");
   const [busy, setBusy] = useState(false);
+  const [detail, setDetail] = useState<any>(null);
 
   async function send() {
     if (!prompt.trim()) return;
