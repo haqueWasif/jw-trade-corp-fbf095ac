@@ -138,6 +138,7 @@ export type Database = {
           risk_calculated: boolean | null
           session: string
           sleep_quality: string | null
+          strategy_model: string | null
           trade_allowed: boolean | null
           updated_at: string
           user_id: string
@@ -167,6 +168,7 @@ export type Database = {
           risk_calculated?: boolean | null
           session?: string
           sleep_quality?: string | null
+          strategy_model?: string | null
           trade_allowed?: boolean | null
           updated_at?: string
           user_id: string
@@ -196,6 +198,7 @@ export type Database = {
           risk_calculated?: boolean | null
           session?: string
           sleep_quality?: string | null
+          strategy_model?: string | null
           trade_allowed?: boolean | null
           updated_at?: string
           user_id?: string
