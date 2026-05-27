@@ -140,7 +140,7 @@ function ChecklistPage() {
           <Field label="Session">
             <Select value={c.session} onValueChange={(v)=>set("session", v)}>
               <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>{["NY AM","NY PM"].map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent>
+              <SelectContent>{["NY AM","NY PM","London","Asia","Other"].map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent>
             </Select>
           </Field>
           <Field label="Instrument"><Input value={c.instrument} onChange={(e)=>set("instrument", e.target.value)} /></Field>
