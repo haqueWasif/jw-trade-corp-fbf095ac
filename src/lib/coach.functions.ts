@@ -66,7 +66,23 @@ async function buildContextBlock(supabase: any, userId: string): Promise<string>
     supabase.from("user_settings").select("*").eq("user_id", userId).maybeSingle(),
   ]);
 
+  const latestChecklist = Array.isArray(checklists) && checklists.length ? checklists[0] : null;
+  const activeStrategy = (latestChecklist as any)?.strategy_model || (settings as any)?.preferred_strategy || null;
+  const activeSession = (latestChecklist as any)?.session || (settings as any)?.preferred_session || null;
+  const activeInstrument = (latestChecklist as any)?.instrument || null;
+  const activeBias = (latestChecklist as any)?.htf_bias || (latestChecklist as any)?.daily_bias || null;
+  const activePlan = (latestChecklist as any)?.plan_notes || null;
+
   return `# TRADER CONTEXT (reference only — do not summarize unless asked)
+
+## ACTIVE STRATEGY FRAMEWORK (use THIS to frame all analysis)
+- Strategy / Model: ${activeStrategy ?? "(not set — infer from user message)"}
+- Session: ${activeSession ?? "(unknown)"}
+- Instrument focus: ${activeInstrument ?? "(unknown)"}
+- Current bias: ${activeBias ?? "(unknown)"}
+- Today's plan notes: ${activePlan ?? "(none)"}
+
+When critiquing trades or setups, judge them WITHIN the active strategy's rules. If the trader picked "Silver Bullet", evaluate kill-zone timing and FVG entries. If "PO3", look for accumulation/manipulation/distribution. If "SMC", look for liquidity sweeps and MSS. Adapt your language and checklist to the chosen model.
 
 ## ACCOUNT
 ${JSON.stringify(account, null, 2)}
@@ -80,7 +96,7 @@ ${JSON.stringify(settings, null, 2)}
 ## LAST 30 TRADES
 ${JSON.stringify(trades, null, 2)}
 
-## LAST 7 CHECKLISTS
+## LAST 7 CHECKLISTS (most recent first — strategy_model field is authoritative)
 ${JSON.stringify(checklists, null, 2)}
 
 ## LAST 7 REVIEWS
