@@ -114,7 +114,7 @@ function ChecklistPage() {
     <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-5xl">
       <header>
         <div className="font-mono text-xs text-primary uppercase tracking-widest">// Pre-Session</div>
-        <h1 className="text-3xl font-bold mt-1">NY Session Checklist</h1>
+        <h1 className="text-3xl font-bold mt-1">Pre-Session Checklist</h1>
         <p className="text-sm text-muted-foreground mt-1">Complete before any trade. Engine blocks execution if requirements fail.</p>
       </header>
 
