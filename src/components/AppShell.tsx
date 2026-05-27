@@ -14,7 +14,7 @@ import {
 const nav = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/accounts", label: "Accounts", icon: Wallet },
-  { to: "/checklist", label: "NY Checklist", icon: ClipboardCheck },
+  { to: "/checklist", label: "Pre-Session Checklist", icon: ClipboardCheck },
   { to: "/journal", label: "Trade Journal", icon: BookOpen },
   { to: "/review", label: "Daily Review", icon: NotebookPen },
   { to: "/playbook", label: "Strategy Playbook", icon: Library },
