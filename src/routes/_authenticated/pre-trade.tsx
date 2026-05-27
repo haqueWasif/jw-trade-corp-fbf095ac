@@ -11,7 +11,7 @@ import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { listConversations, getConversation, sendCoachMessage, deleteConversation } from "@/lib/coach.functions";
 import { HistoryList } from "@/routes/_authenticated/coach";
 import { toast } from "sonner";
-import ReactMarkdown from "react-markdown";
+import { Markdown } from "@/components/Markdown";
 
 export const Route = createFileRoute("/_authenticated/pre-trade")({ component: PreTradePage });
 
@@ -191,9 +191,7 @@ function PreTradePage() {
                     ))}
                   </div>
                 )}
-                <div className="prose prose-sm prose-invert max-w-none text-sm whitespace-pre-wrap">
-                  <ReactMarkdown>{m.content}</ReactMarkdown>
-                </div>
+                <Markdown>{m.content}</Markdown>
               </div>
             </div>
           ))}
