@@ -169,21 +169,44 @@ function FilterSelect({ val, onChange, label, options }: any) {
 }
 
 function NewTradeDialog({ accountId, onSaved }: { accountId?: string; onSaved: () => void }) {
-  const { data: acc } = useAccountData();
   const [open, setOpen] = useState(false);
-  const [t, setT] = useState<any>(blank());
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}><Plus className="size-4 mr-1.5" /> New Trade</Button>
+      {open && (
+        <TradeDialog
+          accountId={accountId}
+          open={open}
+          onOpenChange={setOpen}
+          onSaved={() => { setOpen(false); onSaved(); }}
+        />
+      )}
+    </>
+  );
+}
+
+function TradeDialog({ accountId, trade, open, onOpenChange, onSaved }: {
+  accountId?: string;
+  trade?: any;
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  onSaved: () => void;
+}) {
+  const { data: acc } = useAccountData();
+  const isEdit = !!trade?.id;
+  const [t, setT] = useState<any>(() => trade ? { ...blank(), ...trade } : blank());
   const [shotBefore, setShotBefore] = useState<File | null>(null);
   const [shotAfter, setShotAfter] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const settings = acc?.settings;
   const account = acc?.account;
   const rules = acc?.rules;
 
-  // breach engine
   const warnings: string[] = [];
   if (settings && Number(t.risk_pct) > Number(settings.risk_per_trade_pct)) warnings.push(`Risk ${t.risk_pct}% exceeds your personal limit of ${settings.risk_per_trade_pct}%`);
   if (settings && Number(t.planned_rr) > 0 && Number(t.planned_rr) < Number(settings.min_rr)) warnings.push(`Planned RR ${t.planned_rr} below minimum ${settings.min_rr}R`);
-  if (account && rules && Number(t.risk_amount) > account.starting_balance * (rules.daily_loss_pct/100)) warnings.push("Risk amount exceeds daily loss limit");
+  if (account && rules && Number(t.risk_amount) > account.starting_balance * (rules.daily_loss_pct / 100)) warnings.push("Risk amount exceeds daily loss limit");
 
   function setF(k: string, v: any) { setT({ ...t, [k]: v }); }
 
@@ -199,36 +222,65 @@ function NewTradeDialog({ accountId, onSaved }: { accountId?: string; onSaved: (
     if (!accountId || !account) return;
     setUploading(true);
     const numFields = ["entry_price","stop_loss","take_profit","position_size","risk_pct","risk_amount","reward_amount","planned_rr","exit_price","pnl","r_multiple"];
-    const payload: any = { ...t, account_id: accountId, user_id: account.user_id };
+    const payload: any = { ...t };
+    delete payload.id; delete payload.created_at; delete payload.updated_at;
     numFields.forEach((k) => { payload[k] = payload[k] === "" || payload[k] == null ? null : Number(payload[k]); });
     payload.pnl = payload.pnl ?? 0;
 
     if (shotBefore) payload.screenshot_before = await uploadShot(shotBefore, account.user_id, "before");
     if (shotAfter) payload.screenshot_after = await uploadShot(shotAfter, account.user_id, "after");
 
-    const { error } = await supabase.from("trades").insert(payload);
-    if (error) { setUploading(false); return toast.error(error.message); }
-    if (payload.pnl) {
-      await supabase.from("trading_accounts").update({
-        current_balance: account.current_balance + payload.pnl,
-        current_equity: account.current_equity + payload.pnl,
-      }).eq("id", account.id);
+    if (isEdit) {
+      const oldPnl = Number(trade.pnl) || 0;
+      const { error } = await supabase.from("trades").update(payload).eq("id", trade.id);
+      if (error) { setUploading(false); return toast.error(error.message); }
+      const delta = payload.pnl - oldPnl;
+      if (delta !== 0) {
+        await supabase.from("trading_accounts").update({
+          current_balance: account.current_balance + delta,
+          current_equity: account.current_equity + delta,
+        }).eq("id", account.id);
+      }
+      toast.success("Trade updated");
+    } else {
+      payload.account_id = accountId;
+      payload.user_id = account.user_id;
+      const { error } = await supabase.from("trades").insert(payload);
+      if (error) { setUploading(false); return toast.error(error.message); }
+      if (payload.pnl) {
+        await supabase.from("trading_accounts").update({
+          current_balance: account.current_balance + payload.pnl,
+          current_equity: account.current_equity + payload.pnl,
+        }).eq("id", account.id);
+      }
+      toast.success("Trade logged");
     }
-    toast.success("Trade logged");
-    setOpen(false);
-    setT(blank());
-    setShotBefore(null); setShotAfter(null);
     setUploading(false);
     onSaved();
   }
 
+  async function remove() {
+    if (!isEdit || !account) return;
+    if (!confirm("Delete this trade? This cannot be undone.")) return;
+    setDeleting(true);
+    const oldPnl = Number(trade.pnl) || 0;
+    const { error } = await supabase.from("trades").delete().eq("id", trade.id);
+    if (error) { setDeleting(false); return toast.error(error.message); }
+    if (oldPnl !== 0) {
+      await supabase.from("trading_accounts").update({
+        current_balance: account.current_balance - oldPnl,
+        current_equity: account.current_equity - oldPnl,
+      }).eq("id", account.id);
+    }
+    setDeleting(false);
+    toast.success("Trade deleted");
+    onSaved();
+  }
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button><Plus className="size-4 mr-1.5" /> New Trade</Button>
-      </DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader><DialogTitle>Log Trade</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>{isEdit ? "Edit Trade" : "Log Trade"}</DialogTitle></DialogHeader>
 
         {warnings.length > 0 && (
           <div className="border border-danger bg-danger-soft rounded p-3 text-sm">
@@ -239,7 +291,7 @@ function NewTradeDialog({ accountId, onSaved }: { accountId?: string; onSaved: (
 
         <div className="grid md:grid-cols-3 gap-3">
           <F l="Date"><Input type="date" value={t.date} onChange={(e)=>setF("date", e.target.value)} /></F>
-          <F l="Time"><Input type="time" value={t.time} onChange={(e)=>setF("time", e.target.value)} /></F>
+          <F l="Time"><Input type="time" value={t.time ?? ""} onChange={(e)=>setF("time", e.target.value)} /></F>
           <F l="Session"><Sel v={t.session} on={(v: string)=>setF("session", v)} opts={["NY AM","NY PM","London","Asia"]} /></F>
           <F l="Instrument"><Input value={t.instrument} onChange={(e)=>setF("instrument", e.target.value)} /></F>
           <F l="Direction"><Sel v={t.direction} on={(v: string)=>setF("direction", v)} opts={["Buy","Sell"]} /></F>
@@ -247,26 +299,26 @@ function NewTradeDialog({ accountId, onSaved }: { accountId?: string; onSaved: (
           {t.setup_type === "PO3" && (
             <F l="PO3 phase"><Sel v={t.po3_phase} on={(v: string)=>setF("po3_phase", v)} opts={["Accumulation","Manipulation","Distribution"]} /></F>
           )}
-          <F l="HTF bias"><Input value={t.htf_bias} onChange={(e)=>setF("htf_bias", e.target.value)} /></F>
+          <F l="HTF bias"><Input value={t.htf_bias ?? ""} onChange={(e)=>setF("htf_bias", e.target.value)} /></F>
           <F l="Outcome"><Sel v={t.outcome} on={(v: string)=>setF("outcome", v)} opts={["Win","Loss","Breakeven"]} /></F>
         </div>
 
         <div className="grid md:grid-cols-3 gap-3">
-          <F l="Entry"><Input type="number" step="any" value={t.entry_price} onChange={(e)=>setF("entry_price", e.target.value)} /></F>
-          <F l="Stop loss"><Input type="number" step="any" value={t.stop_loss} onChange={(e)=>setF("stop_loss", e.target.value)} /></F>
-          <F l="Take profit"><Input type="number" step="any" value={t.take_profit} onChange={(e)=>setF("take_profit", e.target.value)} /></F>
-          <F l="Position size"><Input type="number" step="any" value={t.position_size} onChange={(e)=>setF("position_size", e.target.value)} /></F>
-          <F l="Risk %"><Input type="number" step="any" value={t.risk_pct} onChange={(e)=>setF("risk_pct", e.target.value)} /></F>
-          <F l="Risk $"><Input type="number" step="any" value={t.risk_amount} onChange={(e)=>setF("risk_amount", e.target.value)} /></F>
-          <F l="Reward $"><Input type="number" step="any" value={t.reward_amount} onChange={(e)=>setF("reward_amount", e.target.value)} /></F>
-          <F l="Planned RR"><Input type="number" step="any" value={t.planned_rr} onChange={(e)=>setF("planned_rr", e.target.value)} /></F>
-          <F l="Exit price"><Input type="number" step="any" value={t.exit_price} onChange={(e)=>setF("exit_price", e.target.value)} /></F>
-          <F l="P/L $"><Input type="number" step="any" value={t.pnl} onChange={(e)=>setF("pnl", e.target.value)} /></F>
-          <F l="R multiple"><Input type="number" step="any" value={t.r_multiple} onChange={(e)=>setF("r_multiple", e.target.value)} /></F>
+          <F l="Entry"><Input type="number" step="any" value={t.entry_price ?? ""} onChange={(e)=>setF("entry_price", e.target.value)} /></F>
+          <F l="Stop loss"><Input type="number" step="any" value={t.stop_loss ?? ""} onChange={(e)=>setF("stop_loss", e.target.value)} /></F>
+          <F l="Take profit"><Input type="number" step="any" value={t.take_profit ?? ""} onChange={(e)=>setF("take_profit", e.target.value)} /></F>
+          <F l="Position size"><Input type="number" step="any" value={t.position_size ?? ""} onChange={(e)=>setF("position_size", e.target.value)} /></F>
+          <F l="Risk %"><Input type="number" step="any" value={t.risk_pct ?? ""} onChange={(e)=>setF("risk_pct", e.target.value)} /></F>
+          <F l="Risk $"><Input type="number" step="any" value={t.risk_amount ?? ""} onChange={(e)=>setF("risk_amount", e.target.value)} /></F>
+          <F l="Reward $"><Input type="number" step="any" value={t.reward_amount ?? ""} onChange={(e)=>setF("reward_amount", e.target.value)} /></F>
+          <F l="Planned RR"><Input type="number" step="any" value={t.planned_rr ?? ""} onChange={(e)=>setF("planned_rr", e.target.value)} /></F>
+          <F l="Exit price"><Input type="number" step="any" value={t.exit_price ?? ""} onChange={(e)=>setF("exit_price", e.target.value)} /></F>
+          <F l="P/L $"><Input type="number" step="any" value={t.pnl ?? 0} onChange={(e)=>setF("pnl", e.target.value)} /></F>
+          <F l="R multiple"><Input type="number" step="any" value={t.r_multiple ?? ""} onChange={(e)=>setF("r_multiple", e.target.value)} /></F>
           <F l="Grade"><Sel v={t.grade} on={(v: string)=>setF("grade", v)} opts={["A+","A","B","C","D","F"]} /></F>
         </div>
 
-        <F l="Entry reason"><Textarea rows={2} value={t.entry_reason} onChange={(e)=>setF("entry_reason", e.target.value)} /></F>
+        <F l="Entry reason"><Textarea rows={2} value={t.entry_reason ?? ""} onChange={(e)=>setF("entry_reason", e.target.value)} /></F>
 
         <div className="grid md:grid-cols-3 gap-3">
           <F l="Emotion before"><Sel v={t.emotion_before} on={(v: string)=>setF("emotion_before", v)} opts={["Calm","Fearful","Greedy","Revenge","Tired","Confident"]} /></F>
@@ -274,22 +326,33 @@ function NewTradeDialog({ accountId, onSaved }: { accountId?: string; onSaved: (
           <F l="Emotion after"><Sel v={t.emotion_after} on={(v: string)=>setF("emotion_after", v)} opts={["Calm","Satisfied","Frustrated","Euphoric","Defeated"]} /></F>
         </div>
 
-        <F l="Mistakes"><Textarea rows={2} value={t.mistakes} onChange={(e)=>setF("mistakes", e.target.value)} /></F>
+        <F l="Mistakes"><Textarea rows={2} value={t.mistakes ?? ""} onChange={(e)=>setF("mistakes", e.target.value)} /></F>
         <div className="flex gap-4 items-center">
-          <label className="flex items-center gap-2 text-sm"><Checkbox checked={t.rule_broken} onCheckedChange={(v)=>setF("rule_broken", !!v)} /> Rule broken</label>
-          <label className="flex items-center gap-2 text-sm"><Checkbox checked={t.followed_plan} onCheckedChange={(v)=>setF("followed_plan", !!v)} /> Followed plan</label>
+          <label className="flex items-center gap-2 text-sm"><Checkbox checked={!!t.rule_broken} onCheckedChange={(v)=>setF("rule_broken", !!v)} /> Rule broken</label>
+          <label className="flex items-center gap-2 text-sm"><Checkbox checked={!!t.followed_plan} onCheckedChange={(v)=>setF("followed_plan", !!v)} /> Followed plan</label>
         </div>
-        {t.rule_broken && <F l="Which rule"><Input value={t.which_rule} onChange={(e)=>setF("which_rule", e.target.value)} /></F>}
-        <F l="Lesson learned"><Textarea rows={2} value={t.lesson} onChange={(e)=>setF("lesson", e.target.value)} /></F>
+        {t.rule_broken && <F l="Which rule"><Input value={t.which_rule ?? ""} onChange={(e)=>setF("which_rule", e.target.value)} /></F>}
+        <F l="Lesson learned"><Textarea rows={2} value={t.lesson ?? ""} onChange={(e)=>setF("lesson", e.target.value)} /></F>
 
         <div className="grid md:grid-cols-2 gap-3">
-          <F l="Screenshot (before)"><Input type="file" accept="image/*" onChange={(e)=>setShotBefore(e.target.files?.[0] ?? null)} /></F>
-          <F l="Screenshot (after)"><Input type="file" accept="image/*" onChange={(e)=>setShotAfter(e.target.files?.[0] ?? null)} /></F>
+          <F l={`Screenshot (before)${t.screenshot_before ? " — replace" : ""}`}>
+            {t.screenshot_before && <div className="text-[10px] font-mono text-muted-foreground mb-1 truncate">current: {t.screenshot_before}</div>}
+            <Input type="file" accept="image/*" onChange={(e)=>setShotBefore(e.target.files?.[0] ?? null)} />
+          </F>
+          <F l={`Screenshot (after)${t.screenshot_after ? " — replace" : ""}`}>
+            {t.screenshot_after && <div className="text-[10px] font-mono text-muted-foreground mb-1 truncate">current: {t.screenshot_after}</div>}
+            <Input type="file" accept="image/*" onChange={(e)=>setShotAfter(e.target.files?.[0] ?? null)} />
+          </F>
         </div>
 
-        <DialogFooter>
-          <Button variant="outline" onClick={()=>setOpen(false)} disabled={uploading}>Cancel</Button>
-          <Button onClick={save} disabled={uploading}>{uploading ? "Saving…" : "Log Trade"}</Button>
+        <DialogFooter className="gap-2 sm:gap-2">
+          {isEdit && (
+            <Button variant="destructive" onClick={remove} disabled={uploading || deleting} className="mr-auto">
+              {deleting ? "Deleting…" : "Delete"}
+            </Button>
+          )}
+          <Button variant="outline" onClick={()=>onOpenChange(false)} disabled={uploading || deleting}>Cancel</Button>
+          <Button onClick={save} disabled={uploading || deleting}>{uploading ? "Saving…" : isEdit ? "Save changes" : "Log Trade"}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
