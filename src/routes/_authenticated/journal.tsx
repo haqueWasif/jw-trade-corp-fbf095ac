@@ -41,6 +41,7 @@ function JournalPage() {
   const { data: acc } = useAccountData();
   const { data: trades = [] } = useTrades(acc?.account?.id);
   const qc = useQueryClient();
+  const [editTrade, setEditTrade] = useState<any>(null);
 
   const [filters, setFilters] = useState({ pair: "all", session: "all", outcome: "all", rule: "all" });
   const filtered = useMemo(() => trades.filter((t) =>
