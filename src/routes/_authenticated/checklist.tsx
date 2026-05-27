@@ -63,9 +63,20 @@ function ChecklistPage() {
 
   useEffect(() => {
     (async () => {
-      const { data } = await supabase
-        .from("daily_checklists").select("*").eq("date", today()).order("created_at", { ascending: false }).limit(1).maybeSingle();
-      if (data) setC({ ...blank(), ...(data as any) });
+      const [{ data: settings }, { data: existing }] = await Promise.all([
+        supabase.from("user_settings").select("preferred_session, default_pairs").maybeSingle(),
+        supabase.from("daily_checklists").select("*").eq("date", today()).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+      ]);
+      if (existing) {
+        setC({ ...blank(), ...(existing as any) });
+      } else if (settings) {
+        const pairs = (settings as any).default_pairs;
+        setC({
+          ...blank(),
+          session: (settings as any).preferred_session || "NY AM",
+          instrument: Array.isArray(pairs) && pairs.length ? pairs[0] : "EURUSD",
+        });
+      }
       setLoading(false);
     })();
   }, []);
