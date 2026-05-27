@@ -182,7 +182,13 @@ function ChecklistPage() {
 
         <Card className="p-5 space-y-3">
           <Section title="Strategy Model" />
-          <Toggle k="po3_model_present" label="Strategy model confirmed" c={c} set={set} required />
+          <Field label="Which strategy / model">
+            <Select value={c.strategy_model} onValueChange={(v)=>set("strategy_model", v)}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>{STRATEGY_MODELS.map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent>
+            </Select>
+          </Field>
+          <Toggle k="po3_model_present" label="Strategy model confirmed on chart" c={c} set={set} required />
           <Toggle k="accumulation_identified" label="Setup / accumulation identified" c={c} set={set} />
           <Toggle k="manipulation_identified" label="Trigger / manipulation seen" c={c} set={set} />
           <Toggle k="distribution_confirmed" label="Confirmation / displacement" c={c} set={set} />
