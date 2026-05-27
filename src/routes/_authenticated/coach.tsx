@@ -10,6 +10,7 @@ import {
   Paperclip, X, FileText, Image as ImageIcon, Plus, Trash2, MessageSquare,
 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { listConversations, getConversation, sendCoachMessage, deleteConversation } from "@/lib/coach.functions";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
