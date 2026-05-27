@@ -5,9 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Target, Loader2, Send, Paperclip, X, FileText, Image as ImageIcon, Plus, Trash2, MessageSquare } from "lucide-react";
+import { Target, Loader2, Send, Paperclip, X, FileText, Image as ImageIcon, MessageSquare } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { listConversations, getConversation, sendCoachMessage, deleteConversation } from "@/lib/coach.functions";
+import { HistoryList } from "@/routes/_authenticated/coach";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 
