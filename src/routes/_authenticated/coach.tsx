@@ -10,6 +10,7 @@ import {
   Paperclip, X, FileText, Image as ImageIcon, Plus, Trash2, MessageSquare,
 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { listConversations, getConversation, sendCoachMessage, deleteConversation } from "@/lib/coach.functions";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
@@ -139,49 +140,34 @@ function CoachPage() {
     } catch (e: any) { toast.error(e?.message ?? "Delete failed"); }
   }
 
+  const [histOpen, setHistOpen] = useState(false);
   return (
-    <div className="flex h-screen">
-      {/* History sidebar */}
-      <aside className="w-72 shrink-0 border-r border-border bg-card/40 flex flex-col">
-        <div className="p-4 border-b border-border">
-          <div className="font-mono text-[10px] uppercase tracking-widest text-primary mb-2">// AI Coach</div>
-          <Button size="sm" className="w-full" onClick={newConvo}>
-            <Plus className="size-3.5 mr-1.5" /> New chat
-          </Button>
-        </div>
-        <div className="flex-1 overflow-y-auto p-2 space-y-1">
-          {convos.length === 0 && (
-            <div className="text-xs text-muted-foreground p-3">No conversations yet.</div>
-          )}
-          {convos.map((c) => (
-            <div
-              key={c.id}
-              className={`group flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs cursor-pointer ${
-                activeId === c.id ? "bg-primary/15 border border-primary/30" : "hover:bg-accent/40"
-              }`}
-              onClick={() => openConvo(c.id)}
-            >
-              <MessageSquare className="size-3 shrink-0 text-muted-foreground" />
-              <div className="flex-1 truncate">{c.title}</div>
-              <button
-                className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive"
-                onClick={(e) => { e.stopPropagation(); removeConvo(c.id); }}
-              >
-                <Trash2 className="size-3" />
-              </button>
-            </div>
-          ))}
-        </div>
+    <div className="flex h-[calc(100dvh-3.5rem)] lg:h-screen">
+      {/* History sidebar - desktop */}
+      <aside className="hidden md:flex w-72 shrink-0 border-r border-border bg-card/40 flex-col">
+        <HistoryList convos={convos} activeId={activeId} onNew={newConvo} onOpen={openConvo} onDelete={removeConvo} label="AI Coach" newLabel="New chat" />
       </aside>
+
+      {/* History drawer - mobile */}
+      <Sheet open={histOpen} onOpenChange={setHistOpen}>
+        <SheetContent side="left" className="p-0 w-72">
+          <HistoryList convos={convos} activeId={activeId} onNew={() => { newConvo(); setHistOpen(false); }} onOpen={(id) => { openConvo(id); setHistOpen(false); }} onDelete={removeConvo} label="AI Coach" newLabel="New chat" />
+        </SheetContent>
+      </Sheet>
 
       {/* Chat area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="p-4 border-b border-border">
-          <h1 className="text-xl font-bold">AI Trading Coach</h1>
-          <p className="text-xs text-muted-foreground">Chat with full memory. Reads your trades, checklists, reviews. Attach charts or PDFs.</p>
+        <header className="p-3 md:p-4 border-b border-border flex items-center gap-2">
+          <Button variant="outline" size="icon" className="size-8 md:hidden shrink-0" onClick={() => setHistOpen(true)}>
+            <MessageSquare className="size-4" />
+          </Button>
+          <div className="min-w-0">
+            <h1 className="text-lg md:text-xl font-bold truncate">AI Trading Coach</h1>
+            <p className="text-[11px] md:text-xs text-muted-foreground hidden sm:block">Chat with full memory. Attach charts or PDFs.</p>
+          </div>
         </header>
 
-        <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-4">
+        <div ref={scrollRef} className="flex-1 overflow-y-auto p-3 md:p-6 space-y-4">
           {messages.length === 0 && (
             <div className="max-w-2xl mx-auto space-y-4">
               <Card className="p-5">
@@ -210,7 +196,7 @@ function CoachPage() {
 
           {messages.map((m) => (
             <div key={m.id} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-              <div className={`max-w-[80%] rounded-lg p-4 ${
+              <div className={`max-w-[92%] md:max-w-[80%] rounded-lg p-3 md:p-4 ${
                 m.role === "user" ? "bg-primary/15 border border-primary/30" : "bg-card border border-border"
               }`}>
                 {m.attachments && Array.isArray(m.attachments) && m.attachments.length > 0 && (
@@ -276,3 +262,43 @@ function CoachPage() {
     </div>
   );
 }
+
+function HistoryList({ convos, activeId, onNew, onOpen, onDelete, label, newLabel }: {
+  convos: Convo[]; activeId: string | null; onNew: () => void; onOpen: (id: string) => void; onDelete: (id: string) => void; label: string; newLabel: string;
+}) {
+  return (
+    <div className="flex flex-col h-full">
+      <div className="p-4 border-b border-border">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-primary mb-2">// {label}</div>
+        <Button size="sm" className="w-full" onClick={onNew}>
+          <Plus className="size-3.5 mr-1.5" /> {newLabel}
+        </Button>
+      </div>
+      <div className="flex-1 overflow-y-auto p-2 space-y-1">
+        {convos.length === 0 && (
+          <div className="text-xs text-muted-foreground p-3">No conversations yet.</div>
+        )}
+        {convos.map((c) => (
+          <div
+            key={c.id}
+            className={`group flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs cursor-pointer ${
+              activeId === c.id ? "bg-primary/15 border border-primary/30" : "hover:bg-accent/40"
+            }`}
+            onClick={() => onOpen(c.id)}
+          >
+            <MessageSquare className="size-3 shrink-0 text-muted-foreground" />
+            <div className="flex-1 truncate">{c.title}</div>
+            <button
+              className="opacity-60 md:opacity-0 md:group-hover:opacity-100 text-muted-foreground hover:text-destructive"
+              onClick={(e) => { e.stopPropagation(); onDelete(c.id); }}
+            >
+              <Trash2 className="size-3" />
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export { HistoryList };

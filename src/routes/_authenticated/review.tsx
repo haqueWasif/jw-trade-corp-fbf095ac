@@ -53,7 +53,7 @@ function ReviewPage() {
   if (loading) return <div className="p-8 font-mono text-xs text-muted-foreground">Loading…</div>;
 
   return (
-    <div className="p-6 lg:p-8 space-y-6 max-w-3xl">
+    <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-3xl">
       <header>
         <div className="font-mono text-xs text-primary uppercase tracking-widest">// End of Day</div>
         <h1 className="text-3xl font-bold mt-1">Daily Review</h1>

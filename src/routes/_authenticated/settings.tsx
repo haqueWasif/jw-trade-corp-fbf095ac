@@ -54,7 +54,7 @@ function SettingsPage() {
   }
 
   return (
-    <div className="p-6 lg:p-8 space-y-6 max-w-4xl">
+    <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-4xl">
       <header>
         <div className="font-mono text-xs text-primary uppercase tracking-widest">// Configuration</div>
         <h1 className="text-3xl font-bold mt-1">Settings</h1>

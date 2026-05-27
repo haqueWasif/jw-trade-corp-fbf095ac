@@ -44,7 +44,7 @@ function AccountsPage() {
   }
 
   return (
-    <div className="p-6 lg:p-8 space-y-6 max-w-5xl">
+    <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-5xl">
       <header className="flex flex-wrap justify-between items-end gap-3">
         <div>
           <div className="font-mono text-xs text-primary uppercase tracking-widest">// Accounts</div>

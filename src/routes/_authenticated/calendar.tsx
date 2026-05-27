@@ -38,7 +38,7 @@ function CalendarPage() {
     .reduce((s, [,v]) => s + v.pnl, 0);
 
   return (
-    <div className="p-6 lg:p-8 space-y-6 max-w-5xl">
+    <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-5xl">
       <header className="flex justify-between items-end">
         <div>
           <div className="font-mono text-xs text-primary uppercase tracking-widest">// Calendar</div>
