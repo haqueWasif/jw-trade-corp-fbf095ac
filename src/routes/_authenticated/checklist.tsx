@@ -86,7 +86,7 @@ function ChecklistPage() {
   // Block engine
   const blockers: string[] = [];
   if (!c.news_checked) blockers.push("News not checked");
-  if (!c.po3_model_present) blockers.push("PO3 model not confirmed");
+  if (!c.po3_model_present) blockers.push("Strategy model not confirmed");
   if (!c.risk_calculated) blockers.push("Risk not calculated");
   if (!c.max_trades_not_exceeded) blockers.push("Max trades reached");
   if (c.emotional_state === "Revenge mode") blockers.push("Emotional state: Revenge mode");
