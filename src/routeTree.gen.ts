@@ -28,7 +28,6 @@ import { Route as AuthenticatedChecklistRouteImport } from './routes/_authentica
 import { Route as AuthenticatedCalendarRouteImport } from './routes/_authenticated/calendar'
 import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
 import { Route as AuthenticatedAccountsRouteImport } from './routes/_authenticated/accounts'
-import { Route as AuthenticatedPreTradeRouteImport } from './routes/_authenticated/pre-trade'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -122,6 +121,11 @@ const AuthenticatedAnalyticsRoute = AuthenticatedAnalyticsRouteImport.update({
 const AuthenticatedAccountsRoute = AuthenticatedAccountsRouteImport.update({
   id: '/accounts',
   path: '/accounts',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedPreTradeRoute = AuthenticatedPreTradeRouteImport.update({
+  id: '/pre-trade',
+  path: '/pre-trade',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 
