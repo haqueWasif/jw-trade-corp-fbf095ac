@@ -113,9 +113,6 @@ function AnalyticsPage() {
           </Chart>
         </TabsContent>
 
-        <TabsContent value="daily" className="mt-4">
-          <DailyReviewForm userId={data?.account?.user_id} />
-        </TabsContent>
 
         <TabsContent value="weekly" className="mt-4">
           <SummaryCard title="This Week" trades={filterByDays(trades, 7)} />
