@@ -116,9 +116,9 @@ function SharedPage() {
                     <tr>{["Date","Session","Pair","Dir","Setup","PO3","RR","R","P/L","Grade","Rule","Plan",""].map(h=><th key={h} className="text-left px-3 py-2 font-medium whitespace-nowrap">{h}</th>)}</tr>
                   </thead>
                   <tbody>
-                    {trades.length === 0 && <tr><td colSpan={12} className="text-center py-12 text-muted-foreground text-sm">No trades logged yet.</td></tr>}
+                    {trades.length === 0 && <tr><td colSpan={13} className="text-center py-12 text-muted-foreground text-sm">No trades logged yet.</td></tr>}
                     {trades.map((t: any) => (
-                      <tr key={t.id} className="border-t border-border hover:bg-accent/20">
+                      <tr key={t.id} className="border-t border-border hover:bg-accent/30 cursor-pointer" onClick={() => setDetail(t)}>
                         <td className="px-3 py-2 font-mono text-xs whitespace-nowrap">{t.date}</td>
                         <td className="px-3 py-2 text-xs">{t.session}</td>
                         <td className="px-3 py-2 font-medium">{t.instrument}</td>
@@ -131,6 +131,7 @@ function SharedPage() {
                         <td className="px-3 py-2"><Badge variant="outline" className="font-mono">{t.grade ?? "—"}</Badge></td>
                         <td className="px-3 py-2">{t.rule_broken ? <Badge variant="destructive" className="text-[10px]">BROKEN</Badge> : <Badge variant="outline" className="text-[10px] border-success text-success">CLEAN</Badge>}</td>
                         <td className="px-3 py-2 text-xs">{t.followed_plan ? "✓" : "—"}</td>
+                        <td className="px-3 py-2 text-xs">{(t.screenshot_before_url || t.screenshot_after_url) ? <ImageIcon className="size-3.5 text-primary" /> : null}</td>
                       </tr>
                     ))}
                   </tbody>
