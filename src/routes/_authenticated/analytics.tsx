@@ -52,13 +52,13 @@ function AnalyticsPage() {
     <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-[1600px]">
       <header>
         <div className="font-mono text-xs text-primary uppercase tracking-widest">// Insights</div>
-        <h1 className="text-3xl font-bold mt-1">Review & Analytics</h1>
+        <h1 className="text-3xl font-bold mt-1">Analytics</h1>
+        <p className="text-sm text-muted-foreground mt-1">Daily reviews live under <span className="text-primary">Daily Review</span> in the sidebar.</p>
       </header>
 
       <Tabs defaultValue="overview">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="daily">Daily Review</TabsTrigger>
           <TabsTrigger value="weekly">Weekly</TabsTrigger>
           <TabsTrigger value="monthly">Monthly</TabsTrigger>
         </TabsList>
