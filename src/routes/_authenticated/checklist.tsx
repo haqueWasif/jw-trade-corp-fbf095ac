@@ -63,9 +63,20 @@ function ChecklistPage() {
 
   useEffect(() => {
     (async () => {
-      const { data } = await supabase
-        .from("daily_checklists").select("*").eq("date", today()).order("created_at", { ascending: false }).limit(1).maybeSingle();
-      if (data) setC({ ...blank(), ...(data as any) });
+      const [{ data: settings }, { data: existing }] = await Promise.all([
+        supabase.from("user_settings").select("preferred_session, default_pairs").maybeSingle(),
+        supabase.from("daily_checklists").select("*").eq("date", today()).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+      ]);
+      if (existing) {
+        setC({ ...blank(), ...(existing as any) });
+      } else if (settings) {
+        const pairs = (settings as any).default_pairs;
+        setC({
+          ...blank(),
+          session: (settings as any).preferred_session || "NY AM",
+          instrument: Array.isArray(pairs) && pairs.length ? pairs[0] : "EURUSD",
+        });
+      }
       setLoading(false);
     })();
   }, []);
@@ -75,7 +86,7 @@ function ChecklistPage() {
   // Block engine
   const blockers: string[] = [];
   if (!c.news_checked) blockers.push("News not checked");
-  if (!c.po3_model_present) blockers.push("PO3 model not confirmed");
+  if (!c.po3_model_present) blockers.push("Strategy model not confirmed");
   if (!c.risk_calculated) blockers.push("Risk not calculated");
   if (!c.max_trades_not_exceeded) blockers.push("Max trades reached");
   if (c.emotional_state === "Revenge mode") blockers.push("Emotional state: Revenge mode");
@@ -103,7 +114,7 @@ function ChecklistPage() {
     <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-5xl">
       <header>
         <div className="font-mono text-xs text-primary uppercase tracking-widest">// Pre-Session</div>
-        <h1 className="text-3xl font-bold mt-1">NY Session Checklist</h1>
+        <h1 className="text-3xl font-bold mt-1">Pre-Session Checklist</h1>
         <p className="text-sm text-muted-foreground mt-1">Complete before any trade. Engine blocks execution if requirements fail.</p>
       </header>
 
@@ -129,7 +140,7 @@ function ChecklistPage() {
           <Field label="Session">
             <Select value={c.session} onValueChange={(v)=>set("session", v)}>
               <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>{["NY AM","NY PM"].map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent>
+              <SelectContent>{["NY AM","NY PM","London","Asia","Other"].map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent>
             </Select>
           </Field>
           <Field label="Instrument"><Input value={c.instrument} onChange={(e)=>set("instrument", e.target.value)} /></Field>
@@ -147,8 +158,8 @@ function ChecklistPage() {
           <Toggle k="news_checked" label="News checked" c={c} set={set} />
           <Toggle k="red_news_avoided" label="Red-folder news avoided" c={c} set={set} />
           <Toggle k="liquidity_marked" label="Liquidity levels marked" c={c} set={set} />
-          <Toggle k="asia_range_marked" label="Asia range marked" c={c} set={set} />
-          <Toggle k="london_manipulation_checked" label="London manipulation checked" c={c} set={set} />
+          <Toggle k="asia_range_marked" label="Prior session range marked" c={c} set={set} />
+          <Toggle k="london_manipulation_checked" label="Manipulation / sweep checked" c={c} set={set} />
           <Toggle k="risk_calculated" label="Risk calculated" c={c} set={set} required />
           <Toggle k="max_trades_not_exceeded" label="Max trades not exceeded" c={c} set={set} />
         </Card>
