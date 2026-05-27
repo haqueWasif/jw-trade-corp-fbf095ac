@@ -113,7 +113,7 @@ function SharedPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead className="bg-muted/30 text-[11px] uppercase tracking-widest font-mono text-muted-foreground">
-                    <tr>{["Date","Session","Pair","Dir","Setup","PO3","RR","R","P/L","Grade","Rule","Plan"].map(h=><th key={h} className="text-left px-3 py-2 font-medium whitespace-nowrap">{h}</th>)}</tr>
+                    <tr>{["Date","Session","Pair","Dir","Setup","PO3","RR","R","P/L","Grade","Rule","Plan",""].map(h=><th key={h} className="text-left px-3 py-2 font-medium whitespace-nowrap">{h}</th>)}</tr>
                   </thead>
                   <tbody>
                     {trades.length === 0 && <tr><td colSpan={12} className="text-center py-12 text-muted-foreground text-sm">No trades logged yet.</td></tr>}
