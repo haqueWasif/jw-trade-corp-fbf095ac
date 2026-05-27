@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { fmtMoney } from "@/lib/trading";
-import { Terminal, Sparkles, Send, Loader2, Eye, TrendingUp, TrendingDown } from "lucide-react";
+import { Sparkles, Send, Loader2, Eye, TrendingUp, TrendingDown, Image as ImageIcon } from "lucide-react";
 import jwLogo from "@/assets/jw-logo.png";
 import { toast } from "sonner";
 
