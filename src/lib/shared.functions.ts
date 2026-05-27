@@ -20,15 +20,29 @@ export const getSharedSnapshot = createServerFn({ method: "POST" })
     const [{ data: account }, { data: rules }, { data: trades }, { data: reviews }] = await Promise.all([
       supabaseAdmin.from("trading_accounts").select("id, name, prop_firm, challenge_type, phase, account_size, starting_balance, current_balance, current_equity").eq("id", share.account_id).maybeSingle(),
       supabaseAdmin.from("prop_firm_rules").select("*").eq("account_id", share.account_id).maybeSingle(),
-      supabaseAdmin.from("trades").select("id, date, time, session, instrument, direction, setup_type, po3_phase, htf_bias, entry_reason, entry_price, stop_loss, take_profit, position_size, risk_pct, planned_rr, exit_price, pnl, r_multiple, outcome, grade, rule_broken, which_rule, followed_plan, lesson").eq("account_id", share.account_id).order("date", { ascending: false }).order("time", { ascending: false }).limit(500),
+      supabaseAdmin.from("trades").select("id, date, time, session, instrument, direction, setup_type, po3_phase, htf_bias, entry_reason, entry_price, stop_loss, take_profit, position_size, risk_pct, risk_amount, planned_rr, exit_price, pnl, r_multiple, outcome, grade, rule_broken, which_rule, followed_plan, lesson, mistakes, emotion_before, emotion_during, emotion_after, screenshot_before, screenshot_after").eq("account_id", share.account_id).order("date", { ascending: false }).order("time", { ascending: false }).limit(500),
       supabaseAdmin.from("daily_reviews").select("id, date, discipline_score, followed_plan, followed_po3, ny_only, respected_risk, respected_max_trades, biggest_mistake, best_decision, lesson_tomorrow").eq("user_id", share.user_id).order("date", { ascending: false }).limit(120),
     ]);
     if (!account) throw new Error("Account not found.");
+
+    // Sign screenshots (private bucket) so the shared viewer can render them.
+    const tradesWithUrls = await Promise.all((trades ?? []).map(async (t: any) => {
+      const out = { ...t };
+      for (const key of ["screenshot_before", "screenshot_after"] as const) {
+        const path = t[key];
+        if (path) {
+          const { data: signed } = await supabaseAdmin.storage.from("trade-screenshots").createSignedUrl(path, 60 * 60 * 6);
+          out[`${key}_url`] = signed?.signedUrl ?? null;
+        }
+      }
+      return out;
+    }));
+
     return {
       label: share.label,
       account,
       rules,
-      trades: trades ?? [],
+      trades: tradesWithUrls,
       reviews: reviews ?? [],
     };
   });

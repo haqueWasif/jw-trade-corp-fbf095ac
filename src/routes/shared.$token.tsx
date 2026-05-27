@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { fmtMoney } from "@/lib/trading";
-import { Terminal, Sparkles, Send, Loader2, Eye, TrendingUp, TrendingDown } from "lucide-react";
+import { Sparkles, Send, Loader2, Eye, TrendingUp, TrendingDown, Image as ImageIcon } from "lucide-react";
 import jwLogo from "@/assets/jw-logo.png";
 import { toast } from "sonner";
 
@@ -39,6 +40,7 @@ function SharedPage() {
   const [prompt, setPrompt] = useState("");
   const [reply, setReply] = useState("");
   const [busy, setBusy] = useState(false);
+  const [detail, setDetail] = useState<any>(null);
 
   async function send() {
     if (!prompt.trim()) return;
@@ -111,12 +113,12 @@ function SharedPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead className="bg-muted/30 text-[11px] uppercase tracking-widest font-mono text-muted-foreground">
-                    <tr>{["Date","Session","Pair","Dir","Setup","PO3","RR","R","P/L","Grade","Rule","Plan"].map(h=><th key={h} className="text-left px-3 py-2 font-medium whitespace-nowrap">{h}</th>)}</tr>
+                    <tr>{["Date","Session","Pair","Dir","Setup","PO3","RR","R","P/L","Grade","Rule","Plan",""].map(h=><th key={h} className="text-left px-3 py-2 font-medium whitespace-nowrap">{h}</th>)}</tr>
                   </thead>
                   <tbody>
-                    {trades.length === 0 && <tr><td colSpan={12} className="text-center py-12 text-muted-foreground text-sm">No trades logged yet.</td></tr>}
+                    {trades.length === 0 && <tr><td colSpan={13} className="text-center py-12 text-muted-foreground text-sm">No trades logged yet.</td></tr>}
                     {trades.map((t: any) => (
-                      <tr key={t.id} className="border-t border-border hover:bg-accent/20">
+                      <tr key={t.id} className="border-t border-border hover:bg-accent/30 cursor-pointer" onClick={() => setDetail(t)}>
                         <td className="px-3 py-2 font-mono text-xs whitespace-nowrap">{t.date}</td>
                         <td className="px-3 py-2 text-xs">{t.session}</td>
                         <td className="px-3 py-2 font-medium">{t.instrument}</td>
@@ -129,6 +131,7 @@ function SharedPage() {
                         <td className="px-3 py-2"><Badge variant="outline" className="font-mono">{t.grade ?? "—"}</Badge></td>
                         <td className="px-3 py-2">{t.rule_broken ? <Badge variant="destructive" className="text-[10px]">BROKEN</Badge> : <Badge variant="outline" className="text-[10px] border-success text-success">CLEAN</Badge>}</td>
                         <td className="px-3 py-2 text-xs">{t.followed_plan ? "✓" : "—"}</td>
+                        <td className="px-3 py-2 text-xs">{(t.screenshot_before_url || t.screenshot_after_url) ? <ImageIcon className="size-3.5 text-primary" /> : null}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -187,6 +190,74 @@ function SharedPage() {
         </div>
 
       </div>
+
+      <Dialog open={!!detail} onOpenChange={(o) => !o && setDetail(null)}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          {detail && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2 flex-wrap">
+                  <span className="font-mono text-xs text-muted-foreground">{detail.date} · {detail.session}</span>
+                  <span>{detail.instrument}</span>
+                  <Badge variant="outline">{detail.direction}</Badge>
+                  <Badge variant="outline">{detail.setup_type}</Badge>
+                  {detail.po3_phase && <Badge variant="outline">{detail.po3_phase}</Badge>}
+                </DialogTitle>
+              </DialogHeader>
+
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                <Stat label="Entry" value={detail.entry_price ?? "—"} />
+                <Stat label="Stop" value={detail.stop_loss ?? "—"} />
+                <Stat label="Target" value={detail.take_profit ?? "—"} />
+                <Stat label="Exit" value={detail.exit_price ?? "—"} />
+                <Stat label="Risk %" value={detail.risk_pct ?? "—"} />
+                <Stat label="Planned RR" value={detail.planned_rr ?? "—"} />
+                <Stat label="R" value={detail.r_multiple != null ? Number(detail.r_multiple).toFixed(2) : "—"} />
+                <Stat label="P/L" value={fmtMoney(Number(detail.pnl) || 0)} accent={Number(detail.pnl) >= 0 ? "success" : "danger"} />
+              </div>
+
+              {detail.htf_bias && <Section label="HTF bias">{detail.htf_bias}</Section>}
+              {detail.entry_reason && <Section label="Entry reason">{detail.entry_reason}</Section>}
+              {detail.mistakes && <Section label="Mistakes">{detail.mistakes}</Section>}
+              {detail.lesson && <Section label="Lesson">{detail.lesson}</Section>}
+              {detail.rule_broken && detail.which_rule && <Section label="Rule broken">{detail.which_rule}</Section>}
+              {(detail.emotion_before || detail.emotion_during || detail.emotion_after) && (
+                <Section label="Emotions">{[detail.emotion_before, detail.emotion_during, detail.emotion_after].filter(Boolean).join(" → ")}</Section>
+              )}
+
+              {(detail.screenshot_before_url || detail.screenshot_after_url) && (
+                <div className="grid md:grid-cols-2 gap-3 pt-2">
+                  {detail.screenshot_before_url && (
+                    <div>
+                      <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Before</div>
+                      <a href={detail.screenshot_before_url} target="_blank" rel="noreferrer">
+                        <img src={detail.screenshot_before_url} alt="Before" className="rounded border border-border w-full" />
+                      </a>
+                    </div>
+                  )}
+                  {detail.screenshot_after_url && (
+                    <div>
+                      <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">After</div>
+                      <a href={detail.screenshot_after_url} target="_blank" rel="noreferrer">
+                        <img src={detail.screenshot_after_url} alt="After" className="rounded border border-border w-full" />
+                      </a>
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function Section({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-1">
+      <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">{label}</div>
+      <div className="text-sm whitespace-pre-wrap">{children}</div>
     </div>
   );
 }

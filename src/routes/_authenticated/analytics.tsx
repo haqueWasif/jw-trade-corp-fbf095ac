@@ -1,14 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useAccountData, useTrades } from "@/hooks/useAccountData";
 import { fmtMoney } from "@/lib/trading";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
 import {
   BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
   XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid, Legend,
@@ -57,13 +52,13 @@ function AnalyticsPage() {
     <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-[1600px]">
       <header>
         <div className="font-mono text-xs text-primary uppercase tracking-widest">// Insights</div>
-        <h1 className="text-3xl font-bold mt-1">Review & Analytics</h1>
+        <h1 className="text-3xl font-bold mt-1">Analytics</h1>
+        <p className="text-sm text-muted-foreground mt-1">Daily reviews live under <span className="text-primary">Daily Review</span> in the sidebar.</p>
       </header>
 
       <Tabs defaultValue="overview">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="daily">Daily Review</TabsTrigger>
           <TabsTrigger value="weekly">Weekly</TabsTrigger>
           <TabsTrigger value="monthly">Monthly</TabsTrigger>
         </TabsList>
@@ -118,9 +113,6 @@ function AnalyticsPage() {
           </Chart>
         </TabsContent>
 
-        <TabsContent value="daily" className="mt-4">
-          <DailyReviewForm userId={data?.account?.user_id} />
-        </TabsContent>
 
         <TabsContent value="weekly" className="mt-4">
           <SummaryCard title="This Week" trades={filterByDays(trades, 7)} />
@@ -178,51 +170,3 @@ function Stat({ l, v, tone }: any) {
   );
 }
 
-function DailyReviewForm({ userId }: { userId?: string }) {
-  const today = new Date().toISOString().slice(0,10);
-  const [r, setR] = useState({
-    biggest_mistake: "", best_decision: "", lesson_tomorrow: "",
-    followed_plan: true, followed_po3: true, ny_only: true,
-    respected_max_trades: true, respected_risk: true, discipline_score: 8,
-  });
-  async function save() {
-    if (!userId) return;
-    const { error } = await supabase.from("daily_reviews").insert({ ...r, date: today, user_id: userId });
-    if (error) return toast.error(error.message);
-    toast.success("Daily review saved");
-  }
-  return (
-    <Card className="p-6 space-y-4">
-      <div className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">// {today}</div>
-      <div className="grid md:grid-cols-3 gap-3">
-        {[
-          ["Followed plan?", "followed_plan"],
-          ["Followed strategy?", "followed_po3"],
-          ["NY session only?", "ny_only"],
-          ["Respected max trades?", "respected_max_trades"],
-          ["Respected risk?", "respected_risk"],
-        ].map(([l, k]) => (
-          <label key={k} className="panel p-3 flex items-center justify-between text-sm">
-            <span>{l}</span>
-            <input type="checkbox" checked={(r as any)[k]} onChange={(e)=>setR({...r, [k]: e.target.checked} as any)} />
-          </label>
-        ))}
-      </div>
-      <Field l="Biggest mistake today"><Textarea rows={2} value={r.biggest_mistake} onChange={(e)=>setR({...r, biggest_mistake: e.target.value})} /></Field>
-      <Field l="Best decision today"><Textarea rows={2} value={r.best_decision} onChange={(e)=>setR({...r, best_decision: e.target.value})} /></Field>
-      <Field l="Lesson for tomorrow"><Textarea rows={2} value={r.lesson_tomorrow} onChange={(e)=>setR({...r, lesson_tomorrow: e.target.value})} /></Field>
-      <Field l={`Discipline score: ${r.discipline_score}/10`}>
-        <input type="range" min={1} max={10} value={r.discipline_score} onChange={(e)=>setR({...r, discipline_score: parseInt(e.target.value)})} className="w-full" />
-      </Field>
-      <Button onClick={save}>Save review</Button>
-    </Card>
-  );
-}
-function Field({ l, children }: any) {
-  return (
-    <div className="space-y-1.5">
-      <Label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">{l}</Label>
-      {children}
-    </div>
-  );
-}
