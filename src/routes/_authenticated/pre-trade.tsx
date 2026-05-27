@@ -135,48 +135,30 @@ function PreTradePage() {
     } catch (e: any) { toast.error(e?.message ?? "Delete failed"); }
   }
 
+  const [histOpen, setHistOpen] = useState(false);
   return (
-    <div className="flex h-screen">
-      <aside className="w-72 shrink-0 border-r border-border bg-card/40 flex flex-col">
-        <div className="p-4 border-b border-border">
-          <div className="font-mono text-[10px] uppercase tracking-widest text-primary mb-2">// Pre-Trade</div>
-          <Button size="sm" className="w-full" onClick={newConvo}>
-            <Plus className="size-3.5 mr-1.5" /> New analysis
-          </Button>
-        </div>
-        <div className="flex-1 overflow-y-auto p-2 space-y-1">
-          {convos.length === 0 && (
-            <div className="text-xs text-muted-foreground p-3">No analyses yet.</div>
-          )}
-          {convos.map((c) => (
-            <div
-              key={c.id}
-              className={`group flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs cursor-pointer ${
-                activeId === c.id ? "bg-primary/15 border border-primary/30" : "hover:bg-accent/40"
-              }`}
-              onClick={() => openConvo(c.id)}
-            >
-              <MessageSquare className="size-3 shrink-0 text-muted-foreground" />
-              <div className="flex-1 truncate">{c.title}</div>
-              <button
-                className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive"
-                onClick={(e) => { e.stopPropagation(); removeConvo(c.id); }}
-              >
-                <Trash2 className="size-3" />
-              </button>
-            </div>
-          ))}
-        </div>
+    <div className="flex h-[calc(100dvh-3.5rem)] lg:h-screen">
+      <aside className="hidden md:flex w-72 shrink-0 border-r border-border bg-card/40 flex-col">
+        <HistoryList convos={convos} activeId={activeId} onNew={newConvo} onOpen={openConvo} onDelete={removeConvo} label="Pre-Trade" newLabel="New analysis" />
       </aside>
+      <Sheet open={histOpen} onOpenChange={setHistOpen}>
+        <SheetContent side="left" className="p-0 w-72">
+          <HistoryList convos={convos} activeId={activeId} onNew={() => { newConvo(); setHistOpen(false); }} onOpen={(id) => { openConvo(id); setHistOpen(false); }} onDelete={removeConvo} label="Pre-Trade" newLabel="New analysis" />
+        </SheetContent>
+      </Sheet>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="p-4 border-b border-border flex items-center gap-3">
-          <Target className="size-5 text-primary" />
-          <div>
-            <h1 className="text-xl font-bold">Pre-Trade Analysis</h1>
-            <p className="text-xs text-muted-foreground">Submit your charts, reports, and written plan. Get a TAKE / SKIP / WAIT verdict before you pull the trigger.</p>
+        <header className="p-3 md:p-4 border-b border-border flex items-center gap-2 md:gap-3">
+          <Button variant="outline" size="icon" className="size-8 md:hidden shrink-0" onClick={() => setHistOpen(true)}>
+            <MessageSquare className="size-4" />
+          </Button>
+          <Target className="size-5 text-primary shrink-0" />
+          <div className="min-w-0">
+            <h1 className="text-lg md:text-xl font-bold truncate">Pre-Trade Analysis</h1>
+            <p className="text-[11px] md:text-xs text-muted-foreground hidden sm:block">Submit charts, reports, and your plan. Get a TAKE / SKIP / WAIT verdict.</p>
           </div>
         </header>
+
 
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-4">
           {messages.length === 0 && (
