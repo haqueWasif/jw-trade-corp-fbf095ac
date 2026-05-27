@@ -158,8 +158,8 @@ function ChecklistPage() {
           <Toggle k="news_checked" label="News checked" c={c} set={set} />
           <Toggle k="red_news_avoided" label="Red-folder news avoided" c={c} set={set} />
           <Toggle k="liquidity_marked" label="Liquidity levels marked" c={c} set={set} />
-          <Toggle k="asia_range_marked" label="Asia range marked" c={c} set={set} />
-          <Toggle k="london_manipulation_checked" label="London manipulation checked" c={c} set={set} />
+          <Toggle k="asia_range_marked" label="Prior session range marked" c={c} set={set} />
+          <Toggle k="london_manipulation_checked" label="Manipulation / sweep checked" c={c} set={set} />
           <Toggle k="risk_calculated" label="Risk calculated" c={c} set={set} required />
           <Toggle k="max_trades_not_exceeded" label="Max trades not exceeded" c={c} set={set} />
         </Card>
