@@ -21,6 +21,7 @@ type Check = {
   date: string;
   session: string;
   instrument: string;
+  strategy_model: string;
   htf_bias: string;
   daily_bias: string;
   news_checked: boolean;
@@ -42,10 +43,25 @@ type Check = {
   trade_allowed: boolean;
 };
 
+const STRATEGY_MODELS = [
+  "PO3 (Power of Three)",
+  "Silver Bullet",
+  "OB / FVG Entry",
+  "Liquidity Sweep + MSS",
+  "Judas Swing",
+  "SMC (Smart Money Concepts)",
+  "Supply & Demand",
+  "Breakout",
+  "Mean Reversion",
+  "Trend Continuation",
+  "Other",
+];
+
 const today = () => new Date().toISOString().slice(0, 10);
 
 const blank = (): Check => ({
   date: today(), session: "NY AM", instrument: "EURUSD",
+  strategy_model: "PO3 (Power of Three)",
   htf_bias: "", daily_bias: "Neutral",
   news_checked: false, red_news_avoided: false, liquidity_marked: false,
   asia_range_marked: false, london_manipulation_checked: false, po3_model_present: false,
