@@ -262,3 +262,43 @@ function CoachPage() {
     </div>
   );
 }
+
+function HistoryList({ convos, activeId, onNew, onOpen, onDelete, label, newLabel }: {
+  convos: Convo[]; activeId: string | null; onNew: () => void; onOpen: (id: string) => void; onDelete: (id: string) => void; label: string; newLabel: string;
+}) {
+  return (
+    <div className="flex flex-col h-full">
+      <div className="p-4 border-b border-border">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-primary mb-2">// {label}</div>
+        <Button size="sm" className="w-full" onClick={onNew}>
+          <Plus className="size-3.5 mr-1.5" /> {newLabel}
+        </Button>
+      </div>
+      <div className="flex-1 overflow-y-auto p-2 space-y-1">
+        {convos.length === 0 && (
+          <div className="text-xs text-muted-foreground p-3">No conversations yet.</div>
+        )}
+        {convos.map((c) => (
+          <div
+            key={c.id}
+            className={`group flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs cursor-pointer ${
+              activeId === c.id ? "bg-primary/15 border border-primary/30" : "hover:bg-accent/40"
+            }`}
+            onClick={() => onOpen(c.id)}
+          >
+            <MessageSquare className="size-3 shrink-0 text-muted-foreground" />
+            <div className="flex-1 truncate">{c.title}</div>
+            <button
+              className="opacity-60 md:opacity-0 md:group-hover:opacity-100 text-muted-foreground hover:text-destructive"
+              onClick={(e) => { e.stopPropagation(); onDelete(c.id); }}
+            >
+              <Trash2 className="size-3" />
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export { HistoryList };
