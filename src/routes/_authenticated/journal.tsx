@@ -144,10 +144,6 @@ function JournalPage() {
           onSaved={() => { qc.invalidateQueries({ queryKey: ["trades"] }); qc.invalidateQueries({ queryKey: ["account"] }); setEditTrade(null); }}
         />
       )}
-            </tbody>
-          </table>
-        </div>
-      </Card>
     </div>
   );
 }
