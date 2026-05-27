@@ -167,7 +167,7 @@ function CoachPage() {
           </div>
         </header>
 
-        <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-4">
+        <div ref={scrollRef} className="flex-1 overflow-y-auto p-3 md:p-6 space-y-4">
           {messages.length === 0 && (
             <div className="max-w-2xl mx-auto space-y-4">
               <Card className="p-5">
@@ -196,7 +196,7 @@ function CoachPage() {
 
           {messages.map((m) => (
             <div key={m.id} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-              <div className={`max-w-[80%] rounded-lg p-4 ${
+              <div className={`max-w-[92%] md:max-w-[80%] rounded-lg p-3 md:p-4 ${
                 m.role === "user" ? "bg-primary/15 border border-primary/30" : "bg-card border border-border"
               }`}>
                 {m.attachments && Array.isArray(m.attachments) && m.attachments.length > 0 && (
