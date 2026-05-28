@@ -12,7 +12,12 @@ const QUICK_PROMPTS: Record<string, string> = {
   tomorrow_plan: "Generate a structured kill-zone plan for tomorrow based on last 5 sessions (bias, pairs, levels to watch).",
 };
 
+const TIMEZONE_RULE = `
+
+TIMEZONE: All times the trader mentions are in Bangladesh Standard Time (BST, UTC+6) by default — unless they explicitly say "NY time", "New York time", "EST", "EDT", "London", "GMT", or another timezone. When converting between BST and NY session times for analysis, state the conversion explicitly (e.g. "NY AM open 9:30 ET = 7:30 PM BST"). Never assume New York time just because the trader uses NY-session terminology.`;
+
 const FORMATTING_RULES = `
+
 
 FORMATTING (STRICT):
 - Output rich GitHub-Flavored Markdown. Use **bold** for key terms, *italics* for nuance, and \`inline code\` for tickers, prices, and levels (e.g. \`EURUSD\`, \`1.0856\`).
