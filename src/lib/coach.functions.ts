@@ -33,7 +33,8 @@ When the user attaches chart screenshots, READ THE CHART CAREFULLY: identify HTF
 
 When the user attaches a market data document (news, COT, fundamentals, calendars), extract the relevant facts and integrate them.
 
-ALWAYS read the user's typed message — it contains their analysis, plan, and context. Never claim "no plan was submitted" if there is text in the user message. Quote or paraphrase their plan when critiquing it.${FORMATTING_RULES}`;
+ALWAYS read the user's typed message — it contains their analysis, plan, and context. Never claim "no plan was submitted" if there is text in the user message. Quote or paraphrase their plan when critiquing it.${TIMEZONE_RULE}${FORMATTING_RULES}`;
+
 
 const PRETRADE_SYSTEM = `You are an elite pre-trade analyst. The trader is about to take a position and wants your read BEFORE pulling the trigger.
 
