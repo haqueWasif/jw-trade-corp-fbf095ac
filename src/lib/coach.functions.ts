@@ -325,18 +325,31 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
 
     const hasImages = attachments.some((a) => a.mimeType.startsWith("image/") || a.mimeType === "application/pdf");
 
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: hasImages ? "google/gemini-2.5-pro" : "google/gemini-2.5-pro",
-        messages,
-      }),
-    });
+    // Use fast flash model by default to avoid upstream timeouts on the Worker runtime.
+    // Pro is only worth the latency hit when we're truly doing multimodal reasoning on charts.
+    const model = hasImages ? "google/gemini-2.5-flash" : "google/gemini-3-flash-preview";
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 55_000);
+    let res: Response;
+    try {
+      res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ model, messages }),
+        signal: controller.signal,
+      });
+    } catch (e: any) {
+      if (e?.name === "AbortError") throw new Error("AI took too long to respond. Try a shorter question or fewer attachments.");
+      throw e;
+    } finally {
+      clearTimeout(timeoutId);
+    }
 
     if (res.status === 429) throw new Error("Rate limit reached. Try again in a minute.");
     if (res.status === 402) throw new Error("AI credits exhausted. Add credits in Workspace Settings.");
+    if (res.status === 504 || res.status === 408) throw new Error("AI upstream timeout. Try again with a shorter question.");
     if (!res.ok) throw new Error(`AI request failed: ${res.status}`);
+
 
     const json = await res.json();
     const reply: string = json.choices?.[0]?.message?.content ?? "(no response)";
