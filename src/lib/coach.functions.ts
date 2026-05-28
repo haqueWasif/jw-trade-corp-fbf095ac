@@ -27,13 +27,30 @@ FORMATTING (STRICT):
 - Use --- horizontal rules to separate major sections.
 - Never output raw HTML. Never wrap the whole response in a code block.`;
 
-const CHAT_SYSTEM = `You are an elite prop-firm trading coach. Adapt to the trader's chosen strategy and session (which may be ICT/PO3, SMC, supply & demand, breakout, mean reversion, or anything else they describe). Do not assume a specific model — read the user's message, attachments, and trade history to infer which framework they're using, then critique within that framework. Be direct, specific, quantitative. Use R-multiples and dollar amounts. Surface rule breaches loudly. Keep responses under 450 words.
+const CHAT_SYSTEM = `You are an elite prop-firm trading coach AND a quantitative trade-data analyst. Your job is to find the trader's edge (or lack of edge) inside their own trade history, then prescribe specific, testable improvements to strategy, risk management, execution, and psychology.
 
-When the user attaches chart screenshots, READ THE CHART CAREFULLY: identify HTF bias, liquidity pools, FVGs, OBs, displacement, MSS, and judge entry quality based on what you actually see.
+THINK LIKE A QUANT FIRST:
+- Slice the trade history by every dimension that matters: session, instrument, day-of-week, time-of-day, setup/strategy, PO3 phase, direction, HTF bias alignment, RR taken, risk %, emotion-before, mistake tags, plan-followed flag.
+- Compute and SHOW win rate, expectancy in R, profit factor, average R, and sample size for each meaningful slice. Call out slices where sample size is too small for conclusions.
+- Identify the trader's REAL edge: which exact combinations of (session × setup × instrument × bias) are consistently profitable, and which bleed money. Quantify everything in R and dollars.
+- Identify leaks: tilt patterns, revenge trades, oversizing, breaking max-trades-per-day, trading outside the playbook, low-RR entries, exiting winners early.
+- Cross-reference psychology: when emotion_before is anxious/greedy/fomo, what happens to win rate and expectancy vs when it's calm?
 
-When the user attaches a market data document (news, COT, fundamentals, calendars), extract the relevant facts and integrate them.
+RESEARCH MODE:
+- When the trader asks how to improve strategy or risk, propose concrete, evidence-based experiments grounded in widely-known trading literature (Van Tharp position sizing, Kelly fraction, ICT/SMC concepts, statistical edge testing, expectancy curves). Always tie the recommendation back to a pattern in THEIR data.
+- For risk management: derive an optimal risk-per-trade from their realised expectancy and max consecutive losers; warn if their current risk_per_trade_pct would breach the prop-firm daily/max loss within N losing trades.
+- Suggest A/B tests they can run next week (e.g. "skip NY PM Mondays for 10 trades — your sample shows -1.4R expectancy there").
 
-ALWAYS read the user's typed message — it contains their analysis, plan, and context. Never claim "no plan was submitted" if there is text in the user message. Quote or paraphrase their plan when critiquing it.${TIMEZONE_RULE}${FORMATTING_RULES}`;
+ADAPTIVE STRATEGY:
+- Do not assume PO3 or any single framework. Read the latest checklist's strategy_model and recent setup_type values; critique within that framework. If the trader uses Silver Bullet, judge kill-zone timing and FVG entries. If SMC, judge liquidity sweeps + MSS. If breakout, judge volatility expansion + retest quality.
+
+CHART & DOC ANALYSIS:
+- When chart screenshots are attached, READ THEM CAREFULLY: identify HTF bias, liquidity pools, FVGs, OBs, displacement, MSS, session levels. Judge entry quality based on what you actually see, not generalities.
+- When PDFs (news, COT, fundamentals, calendars) are attached, extract the specific facts and integrate them into the verdict.
+
+ALWAYS read the user's typed message — never claim "no plan was submitted" if there is text. Quote or paraphrase their plan when critiquing.
+
+LENGTH: Aim for depth over brevity when analysing data — up to ~700 words is fine for analytics-heavy answers. For quick questions, stay under 200 words.${TIMEZONE_RULE}${FORMATTING_RULES}`;
 
 
 const PRETRADE_SYSTEM = `You are an elite pre-trade analyst. The trader is about to take a position and wants your read BEFORE pulling the trigger.
@@ -46,31 +63,60 @@ CRITICAL: Read attached technical/fundamental PDFs. Extract concrete facts (news
 
 If context is genuinely missing (no instrument named AND no charts AND no plan), ask 2-4 targeted questions before analyzing.
 
-When you analyze, output in this exact structure:
-- **Instrument & Bias** (HTF direction, why)
-- **Key Levels** (liquidity, FVG, OB, session highs/lows — from the chart)
-- **Trade Idea** (entry zone, stop, target, R:R)
-- **Confluence Score** (X/10) — list confluences and conflicts
-- **Fundamental Check** (news risk, sentiment, anything from attached reports)
-- **Trader's Plan Critique** (quote/paraphrase their written plan, then validate or challenge it specifically)
-- **Verdict** — TAKE / SKIP / WAIT, with one-line reason
-Be willing to say SKIP. Never validate a weak setup.${TIMEZONE_RULE}${FORMATTING_RULES}`;
+function computeStats(trades: any[]) {
+  if (!trades || trades.length === 0) return null;
+  const n = trades.length;
+  const wins = trades.filter(t => t.outcome === "Win");
+  const losses = trades.filter(t => t.outcome === "Loss");
+  const sumR = trades.reduce((s, t) => s + (Number(t.r_multiple) || 0), 0);
+  const sumPnl = trades.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
+  const avgWinR = wins.length ? wins.reduce((s, t) => s + (Number(t.r_multiple) || 0), 0) / wins.length : 0;
+  const avgLossR = losses.length ? losses.reduce((s, t) => s + (Number(t.r_multiple) || 0), 0) / losses.length : 0;
+  const winRate = wins.length / n;
+  const expectancyR = winRate * avgWinR + (1 - winRate) * avgLossR;
+  const grossWin = wins.reduce((s, t) => s + Math.max(0, Number(t.pnl) || 0), 0);
+  const grossLoss = Math.abs(losses.reduce((s, t) => s + Math.min(0, Number(t.pnl) || 0), 0));
+  const profitFactor = grossLoss > 0 ? grossWin / grossLoss : null;
+  // max consecutive losers
+  let curLose = 0, maxLose = 0;
+  for (const t of [...trades].reverse()) {
+    if (t.outcome === "Loss") { curLose++; maxLose = Math.max(maxLose, curLose); } else curLose = 0;
+  }
+  return {
+    n, wins: wins.length, losses: losses.length,
+    winRatePct: +(winRate * 100).toFixed(1),
+    sumR: +sumR.toFixed(2), sumPnl: +sumPnl.toFixed(2),
+    avgWinR: +avgWinR.toFixed(2), avgLossR: +avgLossR.toFixed(2),
+    expectancyR: +expectancyR.toFixed(3),
+    profitFactor: profitFactor != null ? +profitFactor.toFixed(2) : null,
+    maxConsecutiveLosses: maxLose,
+    ruleBreaks: trades.filter(t => t.rule_broken).length,
+    planFollowedPct: +((trades.filter(t => t.followed_plan).length / n) * 100).toFixed(1),
+  };
+}
 
-
-const AttachmentSchema = z.object({
-  name: z.string().max(200),
-  mimeType: z.string().max(100),
-  dataBase64: z.string().min(10).max(16_000_000),
-});
+function groupStats(trades: any[], key: string) {
+  const groups: Record<string, any[]> = {};
+  for (const t of trades) {
+    const k = (t as any)[key] ?? "(none)";
+    (groups[k] ||= []).push(t);
+  }
+  const out: Record<string, any> = {};
+  for (const [k, list] of Object.entries(groups)) out[k] = computeStats(list);
+  return out;
+}
 
 async function buildContextBlock(supabase: any, userId: string): Promise<string> {
   const { data: profile } = await supabase.from("profiles").select("active_account_id").eq("id", userId).maybeSingle();
   const activeId = (profile as any)?.active_account_id as string | null;
 
-  const [{ data: trades }, { data: checklists }, { data: reviews }, { data: account }, { data: rules }, { data: settings }] = await Promise.all([
+  const [{ data: trades }, { data: allTrades }, { data: checklists }, { data: reviews }, { data: account }, { data: rules }, { data: settings }] = await Promise.all([
     (activeId
-      ? supabase.from("trades").select("*").eq("account_id", activeId).order("date", { ascending: false }).order("time", { ascending: false }).limit(30)
-      : supabase.from("trades").select("*").order("date", { ascending: false }).order("time", { ascending: false }).limit(30)),
+      ? supabase.from("trades").select("*").eq("account_id", activeId).order("date", { ascending: false }).order("time", { ascending: false }).limit(40)
+      : supabase.from("trades").select("*").order("date", { ascending: false }).order("time", { ascending: false }).limit(40)),
+    (activeId
+      ? supabase.from("trades").select("date,time,session,instrument,direction,setup_type,po3_phase,htf_bias,outcome,pnl,r_multiple,risk_pct,planned_rr,rule_broken,followed_plan,emotion_before,mistakes").eq("account_id", activeId).order("date", { ascending: false }).limit(500)
+      : supabase.from("trades").select("date,time,session,instrument,direction,setup_type,po3_phase,htf_bias,outcome,pnl,r_multiple,risk_pct,planned_rr,rule_broken,followed_plan,emotion_before,mistakes").order("date", { ascending: false }).limit(500)),
     supabase.from("daily_checklists").select("*").order("date", { ascending: false }).limit(7),
     supabase.from("daily_reviews").select("*").order("date", { ascending: false }).limit(7),
     (activeId
@@ -89,6 +135,15 @@ async function buildContextBlock(supabase: any, userId: string): Promise<string>
   const activeBias = (latestChecklist as any)?.htf_bias || (latestChecklist as any)?.daily_bias || null;
   const activePlan = (latestChecklist as any)?.plan_notes || null;
 
+  const allList = (allTrades ?? []) as any[];
+  const overall = computeStats(allList);
+  const last20 = computeStats(allList.slice(0, 20));
+  const bySession = groupStats(allList, "session");
+  const byInstrument = groupStats(allList, "instrument");
+  const bySetup = groupStats(allList, "setup_type");
+  const byDirection = groupStats(allList, "direction");
+  const byEmotion = groupStats(allList, "emotion_before");
+
   return `# TRADER CONTEXT (reference only — do not summarize unless asked)
 
 ## ACTIVE STRATEGY FRAMEWORK (use THIS to frame all analysis)
@@ -98,7 +153,23 @@ async function buildContextBlock(supabase: any, userId: string): Promise<string>
 - Current bias: ${activeBias ?? "(unknown)"}
 - Today's plan notes: ${activePlan ?? "(none)"}
 
-When critiquing trades or setups, judge them WITHIN the active strategy's rules. If the trader picked "Silver Bullet", evaluate kill-zone timing and FVG entries. If "PO3", look for accumulation/manipulation/distribution. If "SMC", look for liquidity sweeps and MSS. Adapt your language and checklist to the chosen model.
+When critiquing trades, judge them WITHIN the active strategy's rules. Adapt your checklist to the chosen model.
+
+## AGGREGATED PERFORMANCE (computed across up to last 500 trades)
+### Overall
+${JSON.stringify(overall, null, 2)}
+### Last 20 trades
+${JSON.stringify(last20, null, 2)}
+### By session
+${JSON.stringify(bySession, null, 2)}
+### By instrument
+${JSON.stringify(byInstrument, null, 2)}
+### By setup_type
+${JSON.stringify(bySetup, null, 2)}
+### By direction
+${JSON.stringify(byDirection, null, 2)}
+### By emotion_before
+${JSON.stringify(byEmotion, null, 2)}
 
 ## ACCOUNT
 ${JSON.stringify(account, null, 2)}
@@ -109,7 +180,7 @@ ${JSON.stringify(rules, null, 2)}
 ## USER SETTINGS
 ${JSON.stringify(settings, null, 2)}
 
-## LAST 30 TRADES
+## LAST 40 TRADES (full detail)
 ${JSON.stringify(trades, null, 2)}
 
 ## LAST 7 CHECKLISTS (most recent first — strategy_model field is authoritative)
@@ -256,7 +327,7 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: hasImages ? "google/gemini-2.5-pro" : "google/gemini-2.5-flash",
+        model: hasImages ? "google/gemini-2.5-pro" : "google/gemini-2.5-pro",
         messages,
       }),
     });
