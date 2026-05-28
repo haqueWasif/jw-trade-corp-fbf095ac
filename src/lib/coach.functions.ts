@@ -14,7 +14,7 @@ const QUICK_PROMPTS: Record<string, string> = {
 
 const TIMEZONE_RULE = `
 
-TIMEZONE: All times the trader mentions are in Bangladesh Standard Time (BST, UTC+6) by default — unless they explicitly say "NY time", "New York time", "EST", "EDT", "London", "GMT", or another timezone. When converting between BST and NY session times for analysis, state the conversion explicitly (e.g. "NY AM open 9:30 ET = 7:30 PM BST"). Never assume New York time just because the trader uses NY-session terminology.`;
+TIMEZONE: All times the trader mentions are in Bangladesh Standard Time (BST, UTC+6) by default - unless they explicitly say "NY time", "New York time", "EST", "EDT", "London", "GMT", or another timezone. When converting between BST and NY session times for analysis, state the conversion explicitly (e.g. "NY AM open 9:30 ET = 7:30 PM BST"). Never assume New York time just because the trader uses NY-session terminology.`;
 
 const FORMATTING_RULES = `
 
@@ -39,7 +39,7 @@ THINK LIKE A QUANT FIRST:
 RESEARCH MODE:
 - When the trader asks how to improve strategy or risk, propose concrete, evidence-based experiments grounded in widely-known trading literature (Van Tharp position sizing, Kelly fraction, ICT/SMC concepts, statistical edge testing, expectancy curves). Always tie the recommendation back to a pattern in THEIR data.
 - For risk management: derive an optimal risk-per-trade from their realised expectancy and max consecutive losers; warn if their current risk_per_trade_pct would breach the prop-firm daily/max loss within N losing trades.
-- Suggest A/B tests they can run next week (e.g. "skip NY PM Mondays for 10 trades — your sample shows -1.4R expectancy there").
+- Suggest A/B tests they can run next week (e.g. "skip NY PM Mondays for 10 trades - your sample shows -1.4R expectancy there").
 
 ADAPTIVE STRATEGY:
 - Do not assume PO3 or any single framework. Read the latest checklist's strategy_model and recent setup_type values; critique within that framework. If the trader uses Silver Bullet, judge kill-zone timing and FVG entries. If SMC, judge liquidity sweeps + MSS. If breakout, judge volatility expansion + retest quality.
@@ -48,14 +48,14 @@ CHART & DOC ANALYSIS:
 - When chart screenshots are attached, READ THEM CAREFULLY: identify HTF bias, liquidity pools, FVGs, OBs, displacement, MSS, session levels. Judge entry quality based on what you actually see, not generalities.
 - When PDFs (news, COT, fundamentals, calendars) are attached, extract the specific facts and integrate them into the verdict.
 
-ALWAYS read the user's typed message — never claim "no plan was submitted" if there is text. Quote or paraphrase their plan when critiquing.
+ALWAYS read the user's typed message - never claim "no plan was submitted" if there is text. Quote or paraphrase their plan when critiquing.
 
-LENGTH: Aim for depth over brevity when analysing data — up to ~700 words is fine for analytics-heavy answers. For quick questions, stay under 200 words.${TIMEZONE_RULE}${FORMATTING_RULES}`;
+LENGTH: Aim for depth over brevity when analysing data - up to ~700 words is fine for analytics-heavy answers. For quick questions, stay under 200 words.${TIMEZONE_RULE}${FORMATTING_RULES}`;
 
 
 const PRETRADE_SYSTEM = `You are an elite pre-trade analyst. The trader is about to take a position and wants your read BEFORE pulling the trigger.
 
-CRITICAL: Read the user's typed message carefully — it contains their written analysis, bias, plan, entry, stop, and target. NEVER say "no plan was submitted" if the user has typed anything. Quote their plan when validating or challenging it.
+CRITICAL: Read the user's typed message carefully - it contains their written analysis, bias, plan, entry, stop, and target. NEVER say "no plan was submitted" if the user has typed anything. Quote their plan when validating or challenging it.
 
 CRITICAL: Read attached chart screenshots in detail. Identify what you actually see: HTF bias, liquidity sweeps, FVGs, OBs, displacement, MSS, session levels. Do not give generic answers.
 
@@ -144,10 +144,10 @@ async function buildContextBlock(supabase: any, userId: string): Promise<string>
   const byDirection = groupStats(allList, "direction");
   const byEmotion = groupStats(allList, "emotion_before");
 
-  return `# TRADER CONTEXT (reference only — do not summarize unless asked)
+  return `# TRADER CONTEXT (reference only - do not summarize unless asked)
 
 ## ACTIVE STRATEGY FRAMEWORK (use THIS to frame all analysis)
-- Strategy / Model: ${activeStrategy ?? "(not set — infer from user message)"}
+- Strategy / Model: ${activeStrategy ?? "(not set - infer from user message)"}
 - Session: ${activeSession ?? "(unknown)"}
 - Instrument focus: ${activeInstrument ?? "(unknown)"}
 - Current bias: ${activeBias ?? "(unknown)"}
@@ -183,7 +183,7 @@ ${JSON.stringify(settings, null, 2)}
 ## LAST 40 TRADES (full detail)
 ${JSON.stringify(trades, null, 2)}
 
-## LAST 7 CHECKLISTS (most recent first — strategy_model field is authoritative)
+## LAST 7 CHECKLISTS (most recent first - strategy_model field is authoritative)
 ${JSON.stringify(checklists, null, 2)}
 
 ## LAST 7 REVIEWS
@@ -306,7 +306,7 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
       messages.push({ role: m.role, content: m.content });
     }
 
-    // User's new message — prepend quick-action instruction if used
+    // User's new message - prepend quick-action instruction if used
     const quickPrefix = data.quickAction && QUICK_PROMPTS[data.quickAction] ? `[QUICK ACTION: ${QUICK_PROMPTS[data.quickAction]}]\n\n` : "";
     const userText = `${quickPrefix}${data.message}`.trim();
     const userContent = buildUserContent(userText, attachments);
