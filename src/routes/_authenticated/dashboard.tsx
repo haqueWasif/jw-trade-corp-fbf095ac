@@ -134,7 +134,9 @@ function Dashboard() {
 
         <Card className="p-5 space-y-4">
           <Header icon={Cal} label="Session Status" />
-          <Row k="Trading Days" v={`${tradingDays} / ${rules.min_trading_days}`} />
+          <Row k="Trades Today" v={`${todayTrades.length} / ${data.settings?.max_trades_per_day ?? 2}`} />
+          <Row k="Buys / Sells Today" v={`${todayBuys} B · ${todaySells} S`} />
+
           <Row k="Min-day Progress" v={fmtPct(Math.min(100, (tradingDays / rules.min_trading_days) * 100))} />
           <Row k="Trades Today" v={`${todayTrades.length} / ${data.settings?.max_trades_per_day ?? 2}`} />
           <Row k="Today P/L" v={fmtMoney(todayPnl)} tone={todayPnl >= 0 ? "success" : "danger"} />
