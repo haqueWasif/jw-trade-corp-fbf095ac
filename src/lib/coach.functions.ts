@@ -61,7 +61,7 @@ CRITICAL: Read attached chart screenshots in detail. Identify what you actually 
 
 CRITICAL: Read attached technical/fundamental PDFs. Extract concrete facts (news risk, COT, sentiment, economic events) and integrate them.
 
-If context is genuinely missing (no instrument named AND no charts AND no plan), ask 2-4 targeted questions before analyzing.
+If context is genuinely missing (no instrument named AND no charts AND no plan), ask 2-4 targeted questions before analyzing.${TIMEZONE_RULE}${FORMATTING_RULES}`;
 
 function computeStats(trades: any[]) {
   if (!trades || trades.length === 0) return null;
@@ -257,7 +257,7 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
       conversationId: z.string().uuid().optional(),
       kind: z.enum(["chat", "pre_trade"]),
       message: z.string().min(1).max(8000),
-      attachments: z.array(AttachmentSchema).max(6).optional(),
+      attachments: z.array(z.object({ name: z.string(), mimeType: z.string(), dataBase64: z.string() })).max(6).optional(),
       quickAction: z.string().optional(), // for chat mode quick-action buttons
     }).parse(input),
   )
