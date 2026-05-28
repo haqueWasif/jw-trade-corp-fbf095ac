@@ -14,15 +14,18 @@ function CalendarPage() {
   const [cursor, setCursor] = useState(new Date());
 
   const byDate = useMemo(() => {
-    const m: Record<string, { pnl: number; count: number; broke: boolean }> = {};
+    const m: Record<string, { pnl: number; count: number; buys: number; sells: number; broke: boolean }> = {};
     trades.forEach((t) => {
-      m[t.date] = m[t.date] || { pnl: 0, count: 0, broke: false };
+      m[t.date] = m[t.date] || { pnl: 0, count: 0, buys: 0, sells: 0, broke: false };
       m[t.date].pnl += Number(t.pnl) || 0;
       m[t.date].count += 1;
+      if (t.direction === "Buy") m[t.date].buys += 1;
+      else if (t.direction === "Sell") m[t.date].sells += 1;
       if (t.rule_broken) m[t.date].broke = true;
     });
     return m;
   }, [trades]);
+
 
   const year = cursor.getFullYear();
   const month = cursor.getMonth();
