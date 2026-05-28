@@ -144,50 +144,52 @@ async function buildContextBlock(supabase: any, userId: string): Promise<string>
   const byDirection = groupStats(allList, "direction");
   const byEmotion = groupStats(allList, "emotion_before");
 
-  return `# TRADER CONTEXT (reference only - do not summarize unless asked)
-
-## ACTIVE STRATEGY FRAMEWORK (use THIS to frame all analysis)
-- Strategy / Model: ${activeStrategy ?? "(not set - infer from user message)"}
-- Session: ${activeSession ?? "(unknown)"}
-- Instrument focus: ${activeInstrument ?? "(unknown)"}
-- Current bias: ${activeBias ?? "(unknown)"}
-- Today's plan notes: ${activePlan ?? "(none)"}
-
-When critiquing trades, judge them WITHIN the active strategy's rules. Adapt your checklist to the chosen model.
-
-## AGGREGATED PERFORMANCE (computed across up to last 500 trades)
-### Overall
-${JSON.stringify(overall, null, 2)}
-### Last 20 trades
-${JSON.stringify(last20, null, 2)}
-### By session
-${JSON.stringify(bySession, null, 2)}
-### By instrument
-${JSON.stringify(byInstrument, null, 2)}
-### By setup_type
-${JSON.stringify(bySetup, null, 2)}
-### By direction
-${JSON.stringify(byDirection, null, 2)}
-### By emotion_before
-${JSON.stringify(byEmotion, null, 2)}
-
-## ACCOUNT
-${JSON.stringify(account, null, 2)}
-
-## PROP-FIRM RULES
-${JSON.stringify(rules, null, 2)}
-
-## USER SETTINGS
-${JSON.stringify(settings, null, 2)}
-
-## LAST 40 TRADES (full detail)
-${JSON.stringify(trades, null, 2)}
-
-## LAST 7 CHECKLISTS (most recent first - strategy_model field is authoritative)
-${JSON.stringify(checklists, null, 2)}
-
-## LAST 7 REVIEWS
-${JSON.stringify(reviews, null, 2)}`;
+  return [
+    "# TRADER CONTEXT (reference only - do not summarize unless asked)",
+    "",
+    "## ACTIVE STRATEGY FRAMEWORK (use THIS to frame all analysis)",
+    "- Strategy / Model: " + (activeStrategy ?? "(not set - infer from user message)"),
+    "- Session: " + (activeSession ?? "(unknown)"),
+    "- Instrument focus: " + (activeInstrument ?? "(unknown)"),
+    "- Current bias: " + (activeBias ?? "(unknown)"),
+    "- Today's plan notes: " + (activePlan ?? "(none)"),
+    "",
+    "When critiquing trades, judge them WITHIN the active strategy's rules. Adapt your checklist to the chosen model.",
+    "",
+    "## AGGREGATED PERFORMANCE (computed across up to last 500 trades)",
+    "### Overall",
+    JSON.stringify(overall, null, 2),
+    "### Last 20 trades",
+    JSON.stringify(last20, null, 2),
+    "### By session",
+    JSON.stringify(bySession, null, 2),
+    "### By instrument",
+    JSON.stringify(byInstrument, null, 2),
+    "### By setup_type",
+    JSON.stringify(bySetup, null, 2),
+    "### By direction",
+    JSON.stringify(byDirection, null, 2),
+    "### By emotion_before",
+    JSON.stringify(byEmotion, null, 2),
+    "",
+    "## ACCOUNT",
+    JSON.stringify(account, null, 2),
+    "",
+    "## PROP-FIRM RULES",
+    JSON.stringify(rules, null, 2),
+    "",
+    "## USER SETTINGS",
+    JSON.stringify(settings, null, 2),
+    "",
+    "## LAST 40 TRADES (full detail)",
+    JSON.stringify(trades, null, 2),
+    "",
+    "## LAST 7 CHECKLISTS (most recent first - strategy_model field is authoritative)",
+    JSON.stringify(checklists, null, 2),
+    "",
+    "## LAST 7 REVIEWS",
+    JSON.stringify(reviews, null, 2),
+  ].join("\n");
 }
 
 function buildUserContent(text: string, attachments: { name: string; mimeType: string; dataBase64: string }[]) {
