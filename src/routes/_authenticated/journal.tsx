@@ -25,7 +25,7 @@ const blank = () => ({
   instrument: "EURUSD",
   direction: "Buy",
   setup_type: "PO3",
-  po3_phase: "Distribution",
+  po3_phase: "",
   htf_bias: "",
   entry_reason: "",
   entry_price: "" as any, stop_loss: "" as any, take_profit: "" as any,
