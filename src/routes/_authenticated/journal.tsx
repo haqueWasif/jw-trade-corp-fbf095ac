@@ -295,9 +295,9 @@ function TradeDialog({ accountId, trade, open, onOpenChange, onSaved }: {
           <F l="Session"><Sel v={t.session} on={(v: string)=>setF("session", v)} opts={["NY AM","NY PM","London","Asia"]} /></F>
           <F l="Instrument"><Input value={t.instrument} onChange={(e)=>setF("instrument", e.target.value)} /></F>
           <F l="Direction"><Sel v={t.direction} on={(v: string)=>setF("direction", v)} opts={["Buy","Sell"]} /></F>
-          <F l="Setup / strategy"><Sel v={t.setup_type} on={(v: string)=>setF("setup_type", v)} opts={["PO3","BOS / CHoCH","Range Reversion","EMA Pullback","Breakout","Mean Reversion","Other"]} /></F>
+          <F l="Setup / strategy"><Sel v={t.setup_type} on={(v: string)=>setT({ ...t, setup_type: v, po3_phase: v === "PO3" ? (t.po3_phase || "Distribution") : "" })} opts={["PO3","BOS / CHoCH","Range Reversion","EMA Pullback","Breakout","Mean Reversion","Other"]} /></F>
           {t.setup_type === "PO3" && (
-            <F l="PO3 phase"><Sel v={t.po3_phase} on={(v: string)=>setF("po3_phase", v)} opts={["Accumulation","Manipulation","Distribution"]} /></F>
+            <F l="PO3 phase"><Sel v={t.po3_phase || "Distribution"} on={(v: string)=>setF("po3_phase", v)} opts={["Accumulation","Manipulation","Distribution"]} /></F>
           )}
           <F l="HTF bias"><Input value={t.htf_bias ?? ""} onChange={(e)=>setF("htf_bias", e.target.value)} /></F>
           <F l="Outcome"><Sel v={t.outcome} on={(v: string)=>setF("outcome", v)} opts={["Win","Loss","Breakeven"]} /></F>
