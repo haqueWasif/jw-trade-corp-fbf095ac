@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Upload, FileSpreadsheet, AlertCircle, Check, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useAccountData } from "@/hooks/useAccountData";
+import { Upload, FileSpreadsheet, AlertCircle, Check, Loader2, Download } from "lucide-react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 
