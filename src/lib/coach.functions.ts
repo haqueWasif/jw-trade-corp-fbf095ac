@@ -12,7 +12,12 @@ const QUICK_PROMPTS: Record<string, string> = {
   tomorrow_plan: "Generate a structured kill-zone plan for tomorrow based on last 5 sessions (bias, pairs, levels to watch).",
 };
 
+const TIMEZONE_RULE = `
+
+TIMEZONE: All times the trader mentions are in Bangladesh Standard Time (BST, UTC+6) by default — unless they explicitly say "NY time", "New York time", "EST", "EDT", "London", "GMT", or another timezone. When converting between BST and NY session times for analysis, state the conversion explicitly (e.g. "NY AM open 9:30 ET = 7:30 PM BST"). Never assume New York time just because the trader uses NY-session terminology.`;
+
 const FORMATTING_RULES = `
+
 
 FORMATTING (STRICT):
 - Output rich GitHub-Flavored Markdown. Use **bold** for key terms, *italics* for nuance, and \`inline code\` for tickers, prices, and levels (e.g. \`EURUSD\`, \`1.0856\`).
@@ -28,7 +33,8 @@ When the user attaches chart screenshots, READ THE CHART CAREFULLY: identify HTF
 
 When the user attaches a market data document (news, COT, fundamentals, calendars), extract the relevant facts and integrate them.
 
-ALWAYS read the user's typed message — it contains their analysis, plan, and context. Never claim "no plan was submitted" if there is text in the user message. Quote or paraphrase their plan when critiquing it.${FORMATTING_RULES}`;
+ALWAYS read the user's typed message — it contains their analysis, plan, and context. Never claim "no plan was submitted" if there is text in the user message. Quote or paraphrase their plan when critiquing it.${TIMEZONE_RULE}${FORMATTING_RULES}`;
+
 
 const PRETRADE_SYSTEM = `You are an elite pre-trade analyst. The trader is about to take a position and wants your read BEFORE pulling the trigger.
 
@@ -48,8 +54,8 @@ When you analyze, output in this exact structure:
 - **Fundamental Check** (news risk, sentiment, anything from attached reports)
 - **Trader's Plan Critique** (quote/paraphrase their written plan, then validate or challenge it specifically)
 - **Verdict** — TAKE / SKIP / WAIT, with one-line reason
+Be willing to say SKIP. Never validate a weak setup.${TIMEZONE_RULE}${FORMATTING_RULES}`;
 
-Be willing to say SKIP. Never validate a weak setup.${FORMATTING_RULES}`;
 
 const AttachmentSchema = z.object({
   name: z.string().max(200),
