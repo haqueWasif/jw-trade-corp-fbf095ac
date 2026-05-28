@@ -22,6 +22,9 @@ function Dashboard() {
   const todayKey = new Date().toISOString().slice(0, 10);
   const todayTrades = trades.filter((t) => t.date === todayKey);
   const todayPnl = todayTrades.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
+  const todayBuys = todayTrades.filter((t) => t.direction === "Buy").length;
+  const todaySells = todayTrades.filter((t) => t.direction === "Sell").length;
+
 
   const tradingDaysSet = useMemo(() => new Set(trades.map((t) => t.date)), [trades]);
   const tradingDays = tradingDaysSet.size;
