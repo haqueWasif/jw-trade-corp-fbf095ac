@@ -56,7 +56,6 @@ When you analyze, output in this exact structure:
 - **Verdict** — TAKE / SKIP / WAIT, with one-line reason
 Be willing to say SKIP. Never validate a weak setup.${TIMEZONE_RULE}${FORMATTING_RULES}`;
 
-Be willing to say SKIP. Never validate a weak setup.${FORMATTING_RULES}`;
 
 const AttachmentSchema = z.object({
   name: z.string().max(200),
