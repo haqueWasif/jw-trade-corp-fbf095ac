@@ -22,6 +22,9 @@ function Dashboard() {
   const todayKey = new Date().toISOString().slice(0, 10);
   const todayTrades = trades.filter((t) => t.date === todayKey);
   const todayPnl = todayTrades.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
+  const todayBuys = todayTrades.filter((t) => t.direction === "Buy").length;
+  const todaySells = todayTrades.filter((t) => t.direction === "Sell").length;
+
 
   const tradingDaysSet = useMemo(() => new Set(trades.map((t) => t.date)), [trades]);
   const tradingDays = tradingDaysSet.size;
@@ -76,7 +79,8 @@ function Dashboard() {
       <div className="grid lg:grid-cols-4 gap-4">
         <StatCard label="Account Size" value={fmtMoney(account.account_size)} />
         <StatCard label="Current Balance" value={fmtMoney(account.current_balance)} accent={profit >= 0 ? "success" : "danger"} sub={`${profit >= 0 ? "+" : ""}${fmtMoney(profit)}`} />
-        <StatCard label="Current Equity" value={fmtMoney(account.current_equity)} />
+        <StatCard label="Today's P/L" value={fmtMoney(todayPnl)} accent={todayPnl >= 0 ? "success" : "danger"} sub={`${todayTrades.length} trade${todayTrades.length === 1 ? "" : "s"} · ${todayBuys}B / ${todaySells}S`} />
+
         <StatCard label="Today's P/L" value={fmtMoney(todayPnl)} accent={todayPnl >= 0 ? "success" : "danger"} sub={`${todayTrades.length} trade${todayTrades.length === 1 ? "" : "s"}`} />
       </div>
 
@@ -130,7 +134,9 @@ function Dashboard() {
 
         <Card className="p-5 space-y-4">
           <Header icon={Cal} label="Session Status" />
-          <Row k="Trading Days" v={`${tradingDays} / ${rules.min_trading_days}`} />
+          <Row k="Trades Today" v={`${todayTrades.length} / ${data.settings?.max_trades_per_day ?? 2}`} />
+          <Row k="Buys / Sells Today" v={`${todayBuys} B · ${todaySells} S`} />
+
           <Row k="Min-day Progress" v={fmtPct(Math.min(100, (tradingDays / rules.min_trading_days) * 100))} />
           <Row k="Trades Today" v={`${todayTrades.length} / ${data.settings?.max_trades_per_day ?? 2}`} />
           <Row k="Today P/L" v={fmtMoney(todayPnl)} tone={todayPnl >= 0 ? "success" : "danger"} />
