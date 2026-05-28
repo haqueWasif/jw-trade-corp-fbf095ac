@@ -3,7 +3,7 @@ import { useState } from "react";
 import * as XLSX from "xlsx";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Upload, FileSpreadsheet, AlertCircle, Check, Loader2 } from "lucide-react";
+import { Upload, FileSpreadsheet, AlertCircle, Check, Loader2, Download } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAccountData } from "@/hooks/useAccountData";
 import { toast } from "sonner";
@@ -132,12 +132,41 @@ function ImportPage() {
     toast.success(`Imported ${inserted} trades`);
   }
 
+  async function exportAll() {
+    if (!acc?.account) return;
+    setBusy(true);
+    const { data, error } = await supabase.from("trades").select("*").eq("account_id", acc.account.id).order("date").order("time");
+    if (error) { toast.error(error.message); setBusy(false); return; }
+    const rows = (data ?? []).map((t: any) => ({
+      Date: t.date, Time: t.time, Session: t.session, Instrument: t.instrument, Direction: t.direction,
+      Setup: t.setup_type, PO3: t.po3_phase, Bias: t.htf_bias, Entry: t.entry_price, SL: t.stop_loss, TP: t.take_profit,
+      Size: t.position_size, "Risk %": t.risk_pct, "Risk $": t.risk_amount, "Reward $": t.reward_amount, RR: t.planned_rr,
+      Exit: t.exit_price, PnL: t.pnl, R: t.r_multiple, Outcome: t.outcome, Grade: t.grade,
+      "Entry Reason": t.entry_reason, Mistakes: t.mistakes, Lesson: t.lesson,
+      "Rule Broken": t.rule_broken, "Which Rule": t.which_rule, "Followed Plan": t.followed_plan,
+      "Emotion Before": t.emotion_before, "Emotion During": t.emotion_during, "Emotion After": t.emotion_after,
+    }));
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Trades");
+    const stamp = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(wb, `journal-${acc.account.name.replace(/\s+/g, "_")}-${stamp}.xlsx`);
+    setBusy(false);
+    toast.success(`Exported ${rows.length} trades`);
+  }
+
   return (
     <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-5xl">
-      <header>
-        <div className="font-mono text-xs text-primary uppercase tracking-widest">// Migration</div>
-        <h1 className="text-3xl font-bold mt-1">Import Spreadsheet</h1>
-        <p className="text-sm text-muted-foreground mt-1">Bring your FundingPips workbook into the platform.</p>
+      <header className="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <div className="font-mono text-xs text-primary uppercase tracking-widest">// Migration</div>
+          <h1 className="text-3xl font-bold mt-1">Import / Export Journal</h1>
+          <p className="text-sm text-muted-foreground mt-1">Download your full journal, or upload a workbook to append trades to the active account.</p>
+        </div>
+        <Button variant="outline" onClick={exportAll} disabled={busy}>
+          {busy ? <Loader2 className="size-4 mr-2 animate-spin" /> : <Download className="size-4 mr-2" />}
+          Export journal
+        </Button>
       </header>
 
       <Card className="p-8 border-dashed border-2 text-center">
