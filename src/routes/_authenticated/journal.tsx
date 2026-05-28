@@ -226,6 +226,7 @@ function TradeDialog({ accountId, trade, open, onOpenChange, onSaved }: {
     delete payload.id; delete payload.created_at; delete payload.updated_at;
     numFields.forEach((k) => { payload[k] = payload[k] === "" || payload[k] == null ? null : Number(payload[k]); });
     payload.pnl = payload.pnl ?? 0;
+    if (payload.setup_type !== "PO3") payload.po3_phase = null;
 
     if (shotBefore) payload.screenshot_before = await uploadShot(shotBefore, account.user_id, "before");
     if (shotAfter) payload.screenshot_after = await uploadShot(shotAfter, account.user_id, "after");
