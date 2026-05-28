@@ -119,7 +119,7 @@ function JournalPage() {
                     <span className="ml-1 text-xs">{t.direction}</span>
                   </td>
                   <td className="px-3 py-2 text-xs">{t.setup_type}</td>
-                  <td className="px-3 py-2 text-xs">{t.po3_phase ?? "—"}</td>
+                  <td className="px-3 py-2 text-xs">{t.setup_type === "PO3" ? (t.po3_phase ?? "—") : "—"}</td>
                   <td className="px-3 py-2 font-mono text-xs">{t.entry_price ?? "—"}</td>
                   <td className="px-3 py-2 font-mono text-xs">{t.stop_loss ?? "—"}</td>
                   <td className="px-3 py-2 font-mono text-xs">{t.take_profit ?? "—"}</td>
