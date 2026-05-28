@@ -327,7 +327,7 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: hasImages ? "google/gemini-2.5-pro" : "google/gemini-2.5-flash",
+        model: hasImages ? "google/gemini-2.5-pro" : "google/gemini-2.5-pro",
         messages,
       }),
     });
