@@ -5,7 +5,24 @@ import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
 import { cn } from "@/lib/utils";
 
+// Normalize LaTeX so katex parses what AI models actually emit.
+function normalizeLatex(src: string): string {
+  let s = src;
+  // Convert \( ... \) -> $ ... $   and  \[ ... \] -> $$ ... $$
+  s = s.replace(/\\\((.+?)\\\)/gs, (_m, x) => `$${x}$`);
+  s = s.replace(/\\\[(.+?)\\\]/gs, (_m, x) => `$$${x}$$`);
+  // Common AI mistake: writes \\frac inside markdown (double-escaped). Collapse \\ before letters to single \.
+  s = s.replace(/\\\\([a-zA-Z]+)/g, "\\$1");
+  // Strip stray $ around standalone currency like $5, $1,234.56 (avoid katex parse errors). Only when single $ followed by digit and not part of a math span.
+  // Heuristic: $123 or $1,234 not followed by another $ on the line — keep as-is, katex won't try because it needs a closing $.
+  // Ensure $$...$$ blocks sit on their own paragraph (add newlines around if inline).
+  s = s.replace(/([^\n])\$\$/g, "$1\n\n$$");
+  s = s.replace(/\$\$([^\n])/g, "$$\n\n$1");
+  return s;
+}
+
 export function Markdown({ children, className }: { children: string; className?: string }) {
+  const content = normalizeLatex(children);
   return (
     <div
       className={cn(
@@ -26,10 +43,6 @@ export function Markdown({ children, className }: { children: string; className?
     >
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
-        rehypePlugins={[rehypeKatex]}
+        rehypePlugins={[[rehypeKatex, { strict: false, throwOnError: false, output: "html" }]]}
       >
-        {children}
-      </ReactMarkdown>
-    </div>
-  );
-}
+        {content}
