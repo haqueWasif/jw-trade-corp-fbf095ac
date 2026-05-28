@@ -46,3 +46,7 @@ export function Markdown({ children, className }: { children: string; className?
         rehypePlugins={[[rehypeKatex, { strict: false, throwOnError: false, output: "html" }]]}
       >
         {content}
+      </ReactMarkdown>
+    </div>
+  );
+}
