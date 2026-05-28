@@ -54,6 +54,7 @@ When you analyze, output in this exact structure:
 - **Fundamental Check** (news risk, sentiment, anything from attached reports)
 - **Trader's Plan Critique** (quote/paraphrase their written plan, then validate or challenge it specifically)
 - **Verdict** — TAKE / SKIP / WAIT, with one-line reason
+Be willing to say SKIP. Never validate a weak setup.${TIMEZONE_RULE}${FORMATTING_RULES}`;
 
 Be willing to say SKIP. Never validate a weak setup.${FORMATTING_RULES}`;
 
