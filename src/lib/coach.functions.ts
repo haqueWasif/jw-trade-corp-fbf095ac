@@ -61,7 +61,7 @@ CRITICAL: Read attached chart screenshots in detail. Identify what you actually 
 
 CRITICAL: Read attached technical/fundamental PDFs. Extract concrete facts (news risk, COT, sentiment, economic events) and integrate them.
 
-If context is genuinely missing (no instrument named AND no charts AND no plan), ask 2-4 targeted questions before analyzing.
+If context is genuinely missing (no instrument named AND no charts AND no plan), ask 2-4 targeted questions before analyzing.${TIMEZONE_RULE}${FORMATTING_RULES}`;
 
 function computeStats(trades: any[]) {
   if (!trades || trades.length === 0) return null;
