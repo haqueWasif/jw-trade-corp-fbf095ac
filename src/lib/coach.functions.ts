@@ -257,7 +257,7 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
       conversationId: z.string().uuid().optional(),
       kind: z.enum(["chat", "pre_trade"]),
       message: z.string().min(1).max(8000),
-      attachments: z.array(AttachmentSchema).max(6).optional(),
+      attachments: z.array(z.object({ name: z.string(), mimeType: z.string(), dataBase64: z.string() })).max(6).optional(),
       quickAction: z.string().optional(), // for chat mode quick-action buttons
     }).parse(input),
   )
