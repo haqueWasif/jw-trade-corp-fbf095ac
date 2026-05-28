@@ -189,23 +189,6 @@ ${JSON.stringify(checklists, null, 2)}
 ## LAST 7 REVIEWS
 ${JSON.stringify(reviews, null, 2)}`;
 }
-${JSON.stringify(account, null, 2)}
-
-## PROP-FIRM RULES
-${JSON.stringify(rules, null, 2)}
-
-## USER SETTINGS
-${JSON.stringify(settings, null, 2)}
-
-## LAST 30 TRADES
-${JSON.stringify(trades, null, 2)}
-
-## LAST 7 CHECKLISTS (most recent first — strategy_model field is authoritative)
-${JSON.stringify(checklists, null, 2)}
-
-## LAST 7 REVIEWS
-${JSON.stringify(reviews, null, 2)}`;
-}
 
 function buildUserContent(text: string, attachments: { name: string; mimeType: string; dataBase64: string }[]) {
   if (!attachments.length) return text;
