@@ -78,7 +78,15 @@ function CalendarPage() {
                   <>
                     <div className={`text-xs font-bold mt-auto ${day.pnl >= 0 ? "text-success" : "text-destructive"}`}>
                       {day.pnl >= 0 ? "+" : ""}{day.pnl.toFixed(0)}
-                    </div>
+                    <div className="text-[9px] text-muted-foreground leading-tight">{day.count} trade{day.count>1?"s":""}{day.broke?" ⚠":""}</div>
+                    {(day.buys > 0 || day.sells > 0) && (
+                      <div className="text-[9px] font-mono leading-tight">
+                        <span className="text-success">{day.buys}B</span>
+                        <span className="text-muted-foreground"> · </span>
+                        <span className="text-destructive">{day.sells}S</span>
+                      </div>
+                    )}
+
                     <div className="text-[9px] text-muted-foreground">{day.count} trade{day.count>1?"s":""}{day.broke?" ⚠":""}</div>
                   </>
                 )}
