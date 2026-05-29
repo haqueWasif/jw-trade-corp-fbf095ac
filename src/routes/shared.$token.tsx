@@ -127,7 +127,7 @@ function SharedPage() {
                         <td className="px-3 py-2 font-medium">{t.instrument}</td>
                         <td className="px-3 py-2">{t.direction === "Buy" ? <TrendingUp className="size-3.5 text-success inline" /> : <TrendingDown className="size-3.5 text-destructive inline" />} <span className="text-xs ml-1">{t.direction}</span></td>
                         <td className="px-3 py-2 text-xs">{t.setup_type}</td>
-                        <td className="px-3 py-2 text-xs">{t.po3_phase}</td>
+                        {showPo3 && <td className="px-3 py-2 text-xs">{t.po3_phase ?? "—"}</td>}
                         <td className="px-3 py-2 font-mono text-xs">{t.planned_rr ?? "—"}</td>
                         <td className="px-3 py-2 font-mono text-xs">{t.r_multiple != null ? Number(t.r_multiple).toFixed(2) : "—"}</td>
                         <td className={`px-3 py-2 font-mono font-semibold ${Number(t.pnl) >= 0 ? "text-success" : "text-destructive"}`}>{fmtMoney(Number(t.pnl) || 0)}</td>
