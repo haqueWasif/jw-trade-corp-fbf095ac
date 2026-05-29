@@ -7,7 +7,7 @@ import { AccountSwitcher } from "@/components/AccountSwitcher";
 import jwLogo from "@/assets/jw-logo.png";
 import {
   LayoutDashboard, ClipboardCheck, BookOpen, Calculator,
-  ShieldAlert, BarChart3, CalendarDays, Settings, Sparkles, LogOut, Upload, NotebookPen, Wallet, Library, Target, Menu,
+  ShieldAlert, BarChart3, CalendarDays, Settings, Sparkles, LogOut, Upload, NotebookPen, Wallet, Library, Target, Menu, Database,
 } from "lucide-react";
 
 
