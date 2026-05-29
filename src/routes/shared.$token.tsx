@@ -72,6 +72,9 @@ function SharedPage() {
   const wins = trades.filter((t: any) => t.outcome === "Win").length;
   const losses = trades.filter((t: any) => t.outcome === "Loss").length;
   const winRate = trades.length ? (wins / trades.length) * 100 : 0;
+  const showPo3 = trades.some((t: any) => t.po3_phase);
+  const anyReviewPo3 = reviews.some((r: any) => r.followed_po3 != null);
+  const headers = ["Date","Session","Pair","Dir","Setup", ...(showPo3 ? ["PO3"] : []), "RR","R","P/L","Grade","Rule","Plan",""];
 
   return (
     <div className="min-h-screen">
