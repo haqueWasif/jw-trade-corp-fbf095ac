@@ -116,10 +116,10 @@ function SharedPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead className="bg-muted/30 text-[11px] uppercase tracking-widest font-mono text-muted-foreground">
-                    <tr>{["Date","Session","Pair","Dir","Setup","PO3","RR","R","P/L","Grade","Rule","Plan",""].map(h=><th key={h} className="text-left px-3 py-2 font-medium whitespace-nowrap">{h}</th>)}</tr>
+                    <tr>{headers.map((h,i)=><th key={`${h}-${i}`} className="text-left px-3 py-2 font-medium whitespace-nowrap">{h}</th>)}</tr>
                   </thead>
                   <tbody>
-                    {trades.length === 0 && <tr><td colSpan={13} className="text-center py-12 text-muted-foreground text-sm">No trades logged yet.</td></tr>}
+                    {trades.length === 0 && <tr><td colSpan={headers.length} className="text-center py-12 text-muted-foreground text-sm">No trades logged yet.</td></tr>}
                     {trades.map((t: any) => (
                       <tr key={t.id} className="border-t border-border hover:bg-accent/30 cursor-pointer" onClick={() => setDetail(t)}>
                         <td className="px-3 py-2 font-mono text-xs whitespace-nowrap">{t.date}</td>
