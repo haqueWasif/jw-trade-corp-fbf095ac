@@ -154,7 +154,7 @@ function SharedPage() {
                   </div>
                   <div className="flex flex-wrap gap-2 text-[10px] font-mono">
                     <Pill ok={r.followed_plan}>Plan</Pill>
-                    <Pill ok={r.followed_po3}>PO3</Pill>
+                    {anyReviewPo3 && <Pill ok={r.followed_po3}>PO3</Pill>}
                     <Pill ok={r.ny_only}>NY only</Pill>
                     <Pill ok={r.respected_risk}>Risk</Pill>
                     <Pill ok={r.respected_max_trades}>Max trades</Pill>
