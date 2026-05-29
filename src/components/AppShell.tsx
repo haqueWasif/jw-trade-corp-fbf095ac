@@ -26,6 +26,7 @@ const nav = [
   { to: "/coach", label: "AI Coach Chat", icon: Sparkles },
   { to: "/import", label: "Import", icon: Upload },
   { to: "/settings", label: "Settings", icon: Settings },
+  { to: "/admin/backup", label: "Backup & Recovery", icon: Database },
 ];
 
 function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
