@@ -25,7 +25,10 @@ function sqlEscape(v: unknown): string {
   return `'${String(v).replace(/'/g, "''")}'`;
 }
 
-function buildInsertSQL(table: string, rows: Record<string, unknown>[]): string {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Row = Record<string, any>;
+
+function buildInsertSQL(table: string, rows: Row[]): string {
   if (!rows.length) return `-- No rows for ${table}\n`;
   const cols = Object.keys(rows[0]);
   const lines = rows.map(
@@ -36,7 +39,7 @@ function buildInsertSQL(table: string, rows: Record<string, unknown>[]): string 
 
 export type BackupPayload = {
   generatedAt: string;
-  tables: Record<string, Record<string, unknown>[]>;
+  tables: Record<string, Row[]>;
   inserts: Record<string, string>;
   storageBuckets: { id: string; name: string; public: boolean }[];
   rowCounts: Record<string, number>;
