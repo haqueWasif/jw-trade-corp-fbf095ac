@@ -72,6 +72,9 @@ function SharedPage() {
   const wins = trades.filter((t: any) => t.outcome === "Win").length;
   const losses = trades.filter((t: any) => t.outcome === "Loss").length;
   const winRate = trades.length ? (wins / trades.length) * 100 : 0;
+  const showPo3 = trades.some((t: any) => t.po3_phase);
+  const anyReviewPo3 = reviews.some((r: any) => r.followed_po3 != null);
+  const headers = ["Date","Session","Pair","Dir","Setup", ...(showPo3 ? ["PO3"] : []), "RR","R","P/L","Grade","Rule","Plan",""];
 
   return (
     <div className="min-h-screen">
@@ -113,10 +116,10 @@ function SharedPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead className="bg-muted/30 text-[11px] uppercase tracking-widest font-mono text-muted-foreground">
-                    <tr>{["Date","Session","Pair","Dir","Setup","PO3","RR","R","P/L","Grade","Rule","Plan",""].map(h=><th key={h} className="text-left px-3 py-2 font-medium whitespace-nowrap">{h}</th>)}</tr>
+                    <tr>{headers.map((h,i)=><th key={`${h}-${i}`} className="text-left px-3 py-2 font-medium whitespace-nowrap">{h}</th>)}</tr>
                   </thead>
                   <tbody>
-                    {trades.length === 0 && <tr><td colSpan={13} className="text-center py-12 text-muted-foreground text-sm">No trades logged yet.</td></tr>}
+                    {trades.length === 0 && <tr><td colSpan={headers.length} className="text-center py-12 text-muted-foreground text-sm">No trades logged yet.</td></tr>}
                     {trades.map((t: any) => (
                       <tr key={t.id} className="border-t border-border hover:bg-accent/30 cursor-pointer" onClick={() => setDetail(t)}>
                         <td className="px-3 py-2 font-mono text-xs whitespace-nowrap">{t.date}</td>
@@ -124,7 +127,7 @@ function SharedPage() {
                         <td className="px-3 py-2 font-medium">{t.instrument}</td>
                         <td className="px-3 py-2">{t.direction === "Buy" ? <TrendingUp className="size-3.5 text-success inline" /> : <TrendingDown className="size-3.5 text-destructive inline" />} <span className="text-xs ml-1">{t.direction}</span></td>
                         <td className="px-3 py-2 text-xs">{t.setup_type}</td>
-                        <td className="px-3 py-2 text-xs">{t.po3_phase}</td>
+                        {showPo3 && <td className="px-3 py-2 text-xs">{t.po3_phase ?? "—"}</td>}
                         <td className="px-3 py-2 font-mono text-xs">{t.planned_rr ?? "—"}</td>
                         <td className="px-3 py-2 font-mono text-xs">{t.r_multiple != null ? Number(t.r_multiple).toFixed(2) : "—"}</td>
                         <td className={`px-3 py-2 font-mono font-semibold ${Number(t.pnl) >= 0 ? "text-success" : "text-destructive"}`}>{fmtMoney(Number(t.pnl) || 0)}</td>
@@ -151,7 +154,7 @@ function SharedPage() {
                   </div>
                   <div className="flex flex-wrap gap-2 text-[10px] font-mono">
                     <Pill ok={r.followed_plan}>Plan</Pill>
-                    <Pill ok={r.followed_po3}>PO3</Pill>
+                    {anyReviewPo3 && <Pill ok={r.followed_po3}>PO3</Pill>}
                     <Pill ok={r.ny_only}>NY only</Pill>
                     <Pill ok={r.respected_risk}>Risk</Pill>
                     <Pill ok={r.respected_max_trades}>Max trades</Pill>
