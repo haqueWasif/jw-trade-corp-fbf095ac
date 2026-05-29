@@ -61,7 +61,7 @@ export const exportFullBackup = createServerFn({ method: "POST" })
     if (roleErr) throw new Error(`Role check failed: ${roleErr.message}`);
     if (!roleRow) throw new Error("Forbidden: admin role required");
 
-    const tables: Record<string, Record<string, unknown>[]> = {};
+    const tables: Record<string, Row[]> = {};
     const inserts: Record<string, string> = {};
     const rowCounts: Record<string, number> = {};
     const warnings: string[] = [];
