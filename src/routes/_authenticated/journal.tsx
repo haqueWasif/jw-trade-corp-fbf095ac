@@ -246,6 +246,12 @@ function TradeDialog({ accountId, trade, open, onOpenChange, onSaved }: {
     delete payload.id; delete payload.created_at; delete payload.updated_at;
     numFields.forEach((k) => { payload[k] = payload[k] === "" || payload[k] == null ? null : Number(payload[k]); });
     payload.pnl = payload.pnl ?? 0;
+    // Overwrite with derived values so the DB stays consistent
+    payload.stop_loss = derivedSL > 0 ? Number(derivedSL.toFixed(5)) : null;
+    payload.risk_amount = derivedRiskAmt > 0 ? Number(derivedRiskAmt.toFixed(2)) : null;
+    payload.risk_pct = derivedRiskPct > 0 ? Number(derivedRiskPct.toFixed(3)) : null;
+    payload.reward_amount = derivedReward > 0 ? Number(derivedReward.toFixed(2)) : null;
+    payload.r_multiple = derivedRiskAmt > 0 ? Number(actualRR.toFixed(3)) : null;
     if (payload.setup_type !== "PO3") payload.po3_phase = null;
 
     if (shotBefore) payload.screenshot_before = await uploadShot(shotBefore, account.user_id, "before");
