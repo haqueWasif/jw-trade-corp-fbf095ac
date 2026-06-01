@@ -203,10 +203,30 @@ function TradeDialog({ accountId, trade, open, onOpenChange, onSaved }: {
   const account = acc?.account;
   const rules = acc?.rules;
 
+  // ---- Derived values (auto-calculated, not entered manually) ----
+  const entry = Number(t.entry_price) || 0;
+  const tp = Number(t.take_profit) || 0;
+  const rr = Number(t.planned_rr) || 0;
+  const size = Number(t.position_size) || 0;
+  const pnlNum = Number(t.pnl) || 0;
+  const isBuy = t.direction === "Buy";
+
+  // Stop loss derived from entry, TP, and planned RR: risk distance = |TP-entry|/RR
+  const riskDist = entry > 0 && tp > 0 && rr > 0 ? Math.abs(tp - entry) / rr : 0;
+  const derivedSL = riskDist > 0 ? (isBuy ? entry - riskDist : entry + riskDist) : 0;
+  // Risk $ from position size × risk distance
+  const derivedRiskAmt = size > 0 && riskDist > 0 ? size * riskDist : 0;
+  const startBal = Number(account?.starting_balance) || 0;
+  const derivedRiskPct = derivedRiskAmt > 0 && startBal > 0 ? (derivedRiskAmt / startBal) * 100 : 0;
+  // Reward $ = risk × planned RR
+  const derivedReward = derivedRiskAmt > 0 && rr > 0 ? derivedRiskAmt * rr : 0;
+  // Actual RR = pnl / risk_amount
+  const actualRR = derivedRiskAmt > 0 ? pnlNum / derivedRiskAmt : 0;
+
   const warnings: string[] = [];
-  if (settings && Number(t.risk_pct) > Number(settings.risk_per_trade_pct)) warnings.push(`Risk ${t.risk_pct}% exceeds your personal limit of ${settings.risk_per_trade_pct}%`);
-  if (settings && Number(t.planned_rr) > 0 && Number(t.planned_rr) < Number(settings.min_rr)) warnings.push(`Planned RR ${t.planned_rr} below minimum ${settings.min_rr}R`);
-  if (account && rules && Number(t.risk_amount) > account.starting_balance * (rules.daily_loss_pct / 100)) warnings.push("Risk amount exceeds daily loss limit");
+  if (settings && derivedRiskPct > Number(settings.risk_per_trade_pct)) warnings.push(`Risk ${derivedRiskPct.toFixed(2)}% exceeds your personal limit of ${settings.risk_per_trade_pct}%`);
+  if (settings && rr > 0 && rr < Number(settings.min_rr)) warnings.push(`Planned RR ${rr} below minimum ${settings.min_rr}R`);
+  if (account && rules && derivedRiskAmt > startBal * (Number(rules.daily_loss_pct) / 100)) warnings.push("Risk amount exceeds daily loss limit");
 
   function setF(k: string, v: any) { setT({ ...t, [k]: v }); }
 
