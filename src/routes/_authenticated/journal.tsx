@@ -408,3 +408,11 @@ function Sel({ v, on, opts }: any) {
     </Select>
   );
 }
+function Calc({ l, v, tone }: { l: string; v: string; tone?: "success" | "danger" }) {
+  return (
+    <div className="space-y-1">
+      <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">{l}</div>
+      <div className={`font-mono font-semibold ${tone === "success" ? "text-success" : tone === "danger" ? "text-destructive" : ""}`}>{v}</div>
+    </div>
+  );
+}
