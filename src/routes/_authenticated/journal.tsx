@@ -332,17 +332,23 @@ function TradeDialog({ accountId, trade, open, onOpenChange, onSaved }: {
 
         <div className="grid md:grid-cols-3 gap-3">
           <F l="Entry"><Input type="number" step="any" value={t.entry_price ?? ""} onChange={(e)=>setF("entry_price", e.target.value)} /></F>
-          <F l="Stop loss"><Input type="number" step="any" value={t.stop_loss ?? ""} onChange={(e)=>setF("stop_loss", e.target.value)} /></F>
           <F l="Take profit"><Input type="number" step="any" value={t.take_profit ?? ""} onChange={(e)=>setF("take_profit", e.target.value)} /></F>
-          <F l="Position size"><Input type="number" step="any" value={t.position_size ?? ""} onChange={(e)=>setF("position_size", e.target.value)} /></F>
-          <F l="Risk %"><Input type="number" step="any" value={t.risk_pct ?? ""} onChange={(e)=>setF("risk_pct", e.target.value)} /></F>
-          <F l="Risk $"><Input type="number" step="any" value={t.risk_amount ?? ""} onChange={(e)=>setF("risk_amount", e.target.value)} /></F>
-          <F l="Reward $"><Input type="number" step="any" value={t.reward_amount ?? ""} onChange={(e)=>setF("reward_amount", e.target.value)} /></F>
           <F l="Planned RR"><Input type="number" step="any" value={t.planned_rr ?? ""} onChange={(e)=>setF("planned_rr", e.target.value)} /></F>
+          <F l="Position size"><Input type="number" step="any" value={t.position_size ?? ""} onChange={(e)=>setF("position_size", e.target.value)} /></F>
           <F l="Exit price"><Input type="number" step="any" value={t.exit_price ?? ""} onChange={(e)=>setF("exit_price", e.target.value)} /></F>
           <F l="P/L $"><Input type="number" step="any" value={t.pnl ?? 0} onChange={(e)=>setF("pnl", e.target.value)} /></F>
-          <F l="R multiple"><Input type="number" step="any" value={t.r_multiple ?? ""} onChange={(e)=>setF("r_multiple", e.target.value)} /></F>
           <F l="Grade"><Sel v={t.grade} on={(v: string)=>setF("grade", v)} opts={["A+","A","B","C","D","F"]} /></F>
+        </div>
+
+        <div className="rounded-md border border-border bg-muted/30 p-3">
+          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">// Auto-calculated</div>
+          <div className="grid md:grid-cols-5 gap-3 text-sm">
+            <Calc l="Stop loss" v={derivedSL > 0 ? derivedSL.toFixed(5) : "—"} />
+            <Calc l="Risk $" v={derivedRiskAmt > 0 ? fmtMoney(derivedRiskAmt) : "—"} />
+            <Calc l="Risk %" v={derivedRiskPct > 0 ? `${derivedRiskPct.toFixed(2)}%` : "—"} />
+            <Calc l="Reward $" v={derivedReward > 0 ? fmtMoney(derivedReward) : "—"} />
+            <Calc l="Actual RR" v={derivedRiskAmt > 0 ? `${actualRR.toFixed(2)}R` : "—"} tone={actualRR >= 0 ? "success" : "danger"} />
+          </div>
         </div>
 
         <F l="Entry reason"><Textarea rows={2} value={t.entry_reason ?? ""} onChange={(e)=>setF("entry_reason", e.target.value)} /></F>
