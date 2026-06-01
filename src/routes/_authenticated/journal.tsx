@@ -98,7 +98,7 @@ function JournalPage() {
           <table className="w-full text-sm">
             <thead className="bg-muted/30 text-[11px] uppercase tracking-widest font-mono text-muted-foreground">
               <tr>
-                {["Date","Session","Pair","Dir","Setup","Phase","Entry","SL","TP","R","P/L","Grade","Rule","Plan"].map(h => (
+                {["Date","Session","Pair","Dir","Setup","Phase","Entry","SL","TP","Actual RR","P/L","Grade","Rule","Plan"].map(h => (
                   <th key={h} className="text-left px-3 py-2 font-medium whitespace-nowrap">{h}</th>
                 ))}
               </tr>
