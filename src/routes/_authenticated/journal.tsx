@@ -98,7 +98,7 @@ function JournalPage() {
           <table className="w-full text-sm">
             <thead className="bg-muted/30 text-[11px] uppercase tracking-widest font-mono text-muted-foreground">
               <tr>
-                {["Date","Session","Pair","Dir","Setup","Phase","Entry","SL","TP","R","P/L","Grade","Rule","Plan"].map(h => (
+                {["Date","Session","Pair","Dir","Setup","Phase","Entry","SL","TP","Actual RR","P/L","Grade","Rule","Plan"].map(h => (
                   <th key={h} className="text-left px-3 py-2 font-medium whitespace-nowrap">{h}</th>
                 ))}
               </tr>
@@ -203,10 +203,30 @@ function TradeDialog({ accountId, trade, open, onOpenChange, onSaved }: {
   const account = acc?.account;
   const rules = acc?.rules;
 
+  // ---- Derived values (auto-calculated, not entered manually) ----
+  const entry = Number(t.entry_price) || 0;
+  const tp = Number(t.take_profit) || 0;
+  const rr = Number(t.planned_rr) || 0;
+  const size = Number(t.position_size) || 0;
+  const pnlNum = Number(t.pnl) || 0;
+  const isBuy = t.direction === "Buy";
+
+  // Stop loss derived from entry, TP, and planned RR: risk distance = |TP-entry|/RR
+  const riskDist = entry > 0 && tp > 0 && rr > 0 ? Math.abs(tp - entry) / rr : 0;
+  const derivedSL = riskDist > 0 ? (isBuy ? entry - riskDist : entry + riskDist) : 0;
+  // Risk $ from position size × risk distance
+  const derivedRiskAmt = size > 0 && riskDist > 0 ? size * riskDist : 0;
+  const startBal = Number(account?.starting_balance) || 0;
+  const derivedRiskPct = derivedRiskAmt > 0 && startBal > 0 ? (derivedRiskAmt / startBal) * 100 : 0;
+  // Reward $ = risk × planned RR
+  const derivedReward = derivedRiskAmt > 0 && rr > 0 ? derivedRiskAmt * rr : 0;
+  // Actual RR = pnl / risk_amount
+  const actualRR = derivedRiskAmt > 0 ? pnlNum / derivedRiskAmt : 0;
+
   const warnings: string[] = [];
-  if (settings && Number(t.risk_pct) > Number(settings.risk_per_trade_pct)) warnings.push(`Risk ${t.risk_pct}% exceeds your personal limit of ${settings.risk_per_trade_pct}%`);
-  if (settings && Number(t.planned_rr) > 0 && Number(t.planned_rr) < Number(settings.min_rr)) warnings.push(`Planned RR ${t.planned_rr} below minimum ${settings.min_rr}R`);
-  if (account && rules && Number(t.risk_amount) > account.starting_balance * (rules.daily_loss_pct / 100)) warnings.push("Risk amount exceeds daily loss limit");
+  if (settings && derivedRiskPct > Number(settings.risk_per_trade_pct)) warnings.push(`Risk ${derivedRiskPct.toFixed(2)}% exceeds your personal limit of ${settings.risk_per_trade_pct}%`);
+  if (settings && rr > 0 && rr < Number(settings.min_rr)) warnings.push(`Planned RR ${rr} below minimum ${settings.min_rr}R`);
+  if (account && rules && derivedRiskAmt > startBal * (Number(rules.daily_loss_pct) / 100)) warnings.push("Risk amount exceeds daily loss limit");
 
   function setF(k: string, v: any) { setT({ ...t, [k]: v }); }
 
@@ -226,6 +246,12 @@ function TradeDialog({ accountId, trade, open, onOpenChange, onSaved }: {
     delete payload.id; delete payload.created_at; delete payload.updated_at;
     numFields.forEach((k) => { payload[k] = payload[k] === "" || payload[k] == null ? null : Number(payload[k]); });
     payload.pnl = payload.pnl ?? 0;
+    // Overwrite with derived values so the DB stays consistent
+    payload.stop_loss = derivedSL > 0 ? Number(derivedSL.toFixed(5)) : null;
+    payload.risk_amount = derivedRiskAmt > 0 ? Number(derivedRiskAmt.toFixed(2)) : null;
+    payload.risk_pct = derivedRiskPct > 0 ? Number(derivedRiskPct.toFixed(3)) : null;
+    payload.reward_amount = derivedReward > 0 ? Number(derivedReward.toFixed(2)) : null;
+    payload.r_multiple = derivedRiskAmt > 0 ? Number(actualRR.toFixed(3)) : null;
     if (payload.setup_type !== "PO3") payload.po3_phase = null;
 
     if (shotBefore) payload.screenshot_before = await uploadShot(shotBefore, account.user_id, "before");
@@ -306,17 +332,23 @@ function TradeDialog({ accountId, trade, open, onOpenChange, onSaved }: {
 
         <div className="grid md:grid-cols-3 gap-3">
           <F l="Entry"><Input type="number" step="any" value={t.entry_price ?? ""} onChange={(e)=>setF("entry_price", e.target.value)} /></F>
-          <F l="Stop loss"><Input type="number" step="any" value={t.stop_loss ?? ""} onChange={(e)=>setF("stop_loss", e.target.value)} /></F>
           <F l="Take profit"><Input type="number" step="any" value={t.take_profit ?? ""} onChange={(e)=>setF("take_profit", e.target.value)} /></F>
-          <F l="Position size"><Input type="number" step="any" value={t.position_size ?? ""} onChange={(e)=>setF("position_size", e.target.value)} /></F>
-          <F l="Risk %"><Input type="number" step="any" value={t.risk_pct ?? ""} onChange={(e)=>setF("risk_pct", e.target.value)} /></F>
-          <F l="Risk $"><Input type="number" step="any" value={t.risk_amount ?? ""} onChange={(e)=>setF("risk_amount", e.target.value)} /></F>
-          <F l="Reward $"><Input type="number" step="any" value={t.reward_amount ?? ""} onChange={(e)=>setF("reward_amount", e.target.value)} /></F>
           <F l="Planned RR"><Input type="number" step="any" value={t.planned_rr ?? ""} onChange={(e)=>setF("planned_rr", e.target.value)} /></F>
+          <F l="Position size"><Input type="number" step="any" value={t.position_size ?? ""} onChange={(e)=>setF("position_size", e.target.value)} /></F>
           <F l="Exit price"><Input type="number" step="any" value={t.exit_price ?? ""} onChange={(e)=>setF("exit_price", e.target.value)} /></F>
           <F l="P/L $"><Input type="number" step="any" value={t.pnl ?? 0} onChange={(e)=>setF("pnl", e.target.value)} /></F>
-          <F l="R multiple"><Input type="number" step="any" value={t.r_multiple ?? ""} onChange={(e)=>setF("r_multiple", e.target.value)} /></F>
           <F l="Grade"><Sel v={t.grade} on={(v: string)=>setF("grade", v)} opts={["A+","A","B","C","D","F"]} /></F>
+        </div>
+
+        <div className="rounded-md border border-border bg-muted/30 p-3">
+          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">// Auto-calculated</div>
+          <div className="grid md:grid-cols-5 gap-3 text-sm">
+            <Calc l="Stop loss" v={derivedSL > 0 ? derivedSL.toFixed(5) : "—"} />
+            <Calc l="Risk $" v={derivedRiskAmt > 0 ? fmtMoney(derivedRiskAmt) : "—"} />
+            <Calc l="Risk %" v={derivedRiskPct > 0 ? `${derivedRiskPct.toFixed(2)}%` : "—"} />
+            <Calc l="Reward $" v={derivedReward > 0 ? fmtMoney(derivedReward) : "—"} />
+            <Calc l="Actual RR" v={derivedRiskAmt > 0 ? `${actualRR.toFixed(2)}R` : "—"} tone={actualRR >= 0 ? "success" : "danger"} />
+          </div>
         </div>
 
         <F l="Entry reason"><Textarea rows={2} value={t.entry_reason ?? ""} onChange={(e)=>setF("entry_reason", e.target.value)} /></F>
@@ -374,5 +406,13 @@ function Sel({ v, on, opts }: any) {
       <SelectTrigger><SelectValue /></SelectTrigger>
       <SelectContent>{opts.map((o: string) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
     </Select>
+  );
+}
+function Calc({ l, v, tone }: { l: string; v: string; tone?: "success" | "danger" }) {
+  return (
+    <div className="space-y-1">
+      <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">{l}</div>
+      <div className={`font-mono font-semibold ${tone === "success" ? "text-success" : tone === "danger" ? "text-destructive" : ""}`}>{v}</div>
+    </div>
   );
 }
