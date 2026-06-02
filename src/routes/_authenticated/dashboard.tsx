@@ -79,7 +79,7 @@ function Dashboard() {
 
       <div className="grid lg:grid-cols-4 gap-4">
         <StatCard label="Account Size" value={fmtMoney(account.account_size)} />
-        <StatCard label="Current Balance" value={fmtMoney(account.current_balance)} accent={profit >= 0 ? "success" : "danger"} sub={`${profit >= 0 ? "+" : ""}${fmtMoney(profit)}`} />
+        <StatCard label="Current Balance" value={fmtMoney(derivedBalance)} accent={profit >= 0 ? "success" : "danger"} sub={`${profit >= 0 ? "+" : ""}${fmtMoney(profit)}`} />
         <StatCard label="Today's P/L" value={fmtMoney(todayPnl)} accent={todayPnl >= 0 ? "success" : "danger"} sub={`${todayTrades.length} trade${todayTrades.length === 1 ? "" : "s"} · ${todayBuys}B / ${todaySells}S`} />
 
         <StatCard label="Today's P/L" value={fmtMoney(todayPnl)} accent={todayPnl >= 0 ? "success" : "danger"} sub={`${todayTrades.length} trade${todayTrades.length === 1 ? "" : "s"}`} />
