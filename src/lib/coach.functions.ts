@@ -72,7 +72,7 @@ function computeStats(trades: any[]) {
   const sumPnl = trades.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
   const avgWinR = wins.length ? wins.reduce((s, t) => s + (Number(t.r_multiple) || 0), 0) / wins.length : 0;
   const avgLossR = losses.length ? losses.reduce((s, t) => s + (Number(t.r_multiple) || 0), 0) / losses.length : 0;
-  const winRate = wins.length / n;
+  const winRate = (wins.length + losses.length) ? wins.length / (wins.length + losses.length) : 0;
   const expectancyR = winRate * avgWinR + (1 - winRate) * avgLossR;
   const grossWin = wins.reduce((s, t) => s + Math.max(0, Number(t.pnl) || 0), 0);
   const grossLoss = Math.abs(losses.reduce((s, t) => s + Math.min(0, Number(t.pnl) || 0), 0));

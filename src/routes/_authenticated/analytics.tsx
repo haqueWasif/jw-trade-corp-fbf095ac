@@ -145,7 +145,8 @@ function filterByDays(trades: any[], days: number) {
 function SummaryCard({ title, trades }: { title: string; trades: any[] }) {
   const pnl = trades.reduce((s,t)=>s+(Number(t.pnl)||0),0);
   const wins = trades.filter(t=>t.outcome==="Win").length;
-  const winRate = trades.length ? (wins/trades.length)*100 : 0;
+  const losses = trades.filter(t=>t.outcome==="Loss").length;
+  const winRate = (wins + losses) ? (wins/(wins + losses))*100 : 0;
   const totalR = trades.reduce((s,t)=>s+(Number(t.r_multiple)||0),0);
   const breaks = trades.filter(t=>t.rule_broken).length;
   return (

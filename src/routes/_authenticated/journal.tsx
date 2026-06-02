@@ -59,7 +59,7 @@ function JournalPage() {
   const be = trades.filter((t) => t.outcome === "Breakeven").length;
   const totalR = trades.reduce((s, t) => s + (Number(t.r_multiple) || 0), 0);
   const totalPnl = trades.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
-  const winRate = trades.length ? (wins / trades.length) * 100 : 0;
+  const winRate = (wins + losses) ? (wins / (wins + losses)) * 100 : 0;
   const avgWin = wins ? trades.filter((t) => t.outcome === "Win").reduce((s, t) => s + (Number(t.pnl) || 0), 0) / wins : 0;
   const avgLoss = losses ? trades.filter((t) => t.outcome === "Loss").reduce((s, t) => s + (Number(t.pnl) || 0), 0) / losses : 0;
   const profitFactor = losses && avgLoss ? Math.abs((avgWin * wins) / (avgLoss * losses)) : 0;
