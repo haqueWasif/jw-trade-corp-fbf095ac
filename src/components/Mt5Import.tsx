@@ -209,47 +209,118 @@ export function Mt5Import() {
   async function importAll() {
     if (!acc?.account || !rows.length) return;
     setBusy(true);
+    const accountId = acc.account.id;
+    const userId = acc.account.user_id;
 
-    // Skip duplicates already in DB for this account
+    // Only these fields are touched. Journaling fields (setup_type, htf_bias,
+    // po3_phase, entry_reason, emotion_*, mistakes, lesson, grade, rule_broken,
+    // which_rule, followed_plan, screenshots, session, planned_rr, risk_*, sl, tp)
+    // are NEVER overwritten on an existing row.
+    const NUMERIC_FIELDS = (r: Mt5Row) => ({
+      date: r.date,
+      time: r.time,
+      instrument: r.instrument,
+      direction: r.direction,
+      position_size: r.position_size,
+      entry_price: r.entry_price,
+      exit_price: r.exit_price,
+      commission: r.commission,
+      swap: r.swap,
+      pnl: r.pnl,
+      outcome: r.outcome,
+      mt5_ticket: r.mt5_ticket,
+      source: "mt5",
+    });
+
+    // 1) Match by mt5_ticket (already-imported MT5 trades)
     const tickets = rows.map((r) => r.mt5_ticket);
-    const { data: existing } = await supabase
+    const { data: byTicket } = await supabase
       .from("trades")
-      .select("mt5_ticket")
-      .eq("account_id", acc.account.id)
+      .select("id, mt5_ticket")
+      .eq("account_id", accountId)
       .in("mt5_ticket", tickets);
-    const dupes = new Set((existing ?? []).map((t: any) => t.mt5_ticket));
+    const ticketMap = new Map((byTicket ?? []).map((t: any) => [t.mt5_ticket, t.id]));
 
-    const fresh = rows.filter((r) => !dupes.has(r.mt5_ticket));
-    if (!fresh.length) {
-      toast.info(`All ${rows.length} positions already imported`);
-      setBusy(false);
-      return;
+    // 2) For the rest, try to match existing manual rows by date + instrument + direction
+    //    (so your existing journaled trades get the MT5 numbers attached without
+    //     touching your analysis / psychology fields).
+    const unmatched = rows.filter((r) => !ticketMap.has(r.mt5_ticket));
+    const dates = Array.from(new Set(unmatched.map((r) => r.date)));
+    const instruments = Array.from(new Set(unmatched.map((r) => r.instrument)));
+    let manualCandidates: any[] = [];
+    if (unmatched.length) {
+      const { data } = await supabase
+        .from("trades")
+        .select("id, date, instrument, direction, position_size, entry_price, mt5_ticket")
+        .eq("account_id", accountId)
+        .in("date", dates)
+        .in("instrument", instruments)
+        .is("mt5_ticket", null);
+      manualCandidates = data ?? [];
+    }
+    const usedManualIds = new Set<string>();
+    const manualMatch = new Map<string, string>(); // mt5_ticket -> trade.id
+    for (const r of unmatched) {
+      // pick the closest manual row: same date+instrument+direction, smallest size diff, not yet claimed
+      const pool = manualCandidates.filter(
+        (t) =>
+          !usedManualIds.has(t.id) &&
+          t.date === r.date &&
+          t.instrument === r.instrument &&
+          t.direction === r.direction,
+      );
+      if (!pool.length) continue;
+      pool.sort((a, b) => {
+        const da = Math.abs((a.position_size ?? 0) - (r.position_size ?? 0));
+        const db = Math.abs((b.position_size ?? 0) - (r.position_size ?? 0));
+        return da - db;
+      });
+      const pick = pool[0];
+      usedManualIds.add(pick.id);
+      manualMatch.set(r.mt5_ticket, pick.id);
     }
 
-    const payload = fresh.map((r) => ({
-      ...r,
-      account_id: acc.account!.id,
-      user_id: acc.account!.user_id,
-      source: "mt5",
-    }));
+    // Build update + insert sets
+    const toUpdate: { id: string; patch: any }[] = [];
+    const toInsert: any[] = [];
+    for (const r of rows) {
+      const id = ticketMap.get(r.mt5_ticket) ?? manualMatch.get(r.mt5_ticket);
+      if (id) {
+        toUpdate.push({ id, patch: NUMERIC_FIELDS(r) });
+      } else {
+        toInsert.push({ ...NUMERIC_FIELDS(r), account_id: accountId, user_id: userId });
+      }
+    }
 
-    const chunkSize = 200;
-    let inserted = 0;
-    for (let i = 0; i < payload.length; i += chunkSize) {
-      const { error } = await supabase.from("trades").insert(payload.slice(i, i + chunkSize));
+    let updated = 0;
+    for (const u of toUpdate) {
+      const { error } = await supabase.from("trades").update(u.patch).eq("id", u.id);
       if (error) {
         toast.error(error.message);
         setBusy(false);
         return;
       }
-      inserted += Math.min(chunkSize, payload.length - i);
+      updated++;
     }
+
+    let inserted = 0;
+    const chunkSize = 200;
+    for (let i = 0; i < toInsert.length; i += chunkSize) {
+      const { error } = await supabase.from("trades").insert(toInsert.slice(i, i + chunkSize));
+      if (error) {
+        toast.error(error.message);
+        setBusy(false);
+        return;
+      }
+      inserted += Math.min(chunkSize, toInsert.length - i);
+    }
+
     setBusy(false);
     setRows([]);
     setFileName("");
     qc.invalidateQueries({ queryKey: ["trades"] });
     toast.success(
-      `Imported ${inserted} new trades${dupes.size ? ` (${dupes.size} already existed)` : ""}. Fill in setup / bias / lesson in Journal.`,
+      `MT5 sync done — ${updated} existing trades updated (journaling preserved), ${inserted} new trades added.`,
     );
   }
 
@@ -262,7 +333,7 @@ export function Mt5Import() {
         <div>
           <div className="font-semibold">Import from MT5</div>
           <div className="text-xs text-muted-foreground">
-            In MT5: <span className="font-mono">History → right-click → Report → XLSX</span> (or HTML). Auto-fills entry/exit, size, commission, swap, PnL. Journaling fields stay blank for you.
+            In MT5: <span className="font-mono">History → right-click → Report → XLSX</span> (or HTML). Matches existing journal entries by MT5 ticket, then by date + instrument + direction — only numerical fields (entry, exit, size, commission, swap, PnL, time) are updated. Your setup, bias, emotions, lesson and grade are never touched.
           </div>
         </div>
       </div>
