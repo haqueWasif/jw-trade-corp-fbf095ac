@@ -132,7 +132,8 @@ function parseMt5(rows: any[][]): Mt5Row[] {
     if (!ticket || !symbol || !type) continue;
     const dirStr = String(type).trim().toLowerCase();
     const direction: "Buy" | "Sell" = /sell|short/.test(dirStr) ? "Sell" : "Buy";
-    const { date, time } = splitDateTime(openRaw);
+    const raw = splitDateTime(openRaw);
+    const { date, time } = shiftToBangladesh(raw.date, raw.time);
 
     const pnl = profit + commission + swap;
     const outcome: Mt5Row["outcome"] =
@@ -146,8 +147,10 @@ function parseMt5(rows: any[][]): Mt5Row[] {
       direction,
       position_size: toNum(volume),
       entry_price: toNum(openPx),
-      stop_loss: toNum(sl),
-      take_profit: toNum(tp),
+      // SL/TP are intentionally left blank — they get derived from entry,
+      // position size and planned RR in the journal (SL is often trailed).
+      stop_loss: null,
+      take_profit: null,
       exit_price: toNum(closePx),
       commission,
       swap,
