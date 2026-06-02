@@ -48,7 +48,8 @@ function Dashboard() {
 
   const targetPct = targetPctForPhase(account.phase, rules);
   const targetAmount = account.starting_balance * (targetPct / 100);
-  const profit = account.current_balance - account.starting_balance;
+  const profit = trades.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
+  const derivedBalance = account.starting_balance + profit;
   const targetProgress = targetAmount > 0 ? Math.max(0, Math.min(100, (profit / targetAmount) * 100)) : 0;
 
   // equity curve (cumulative PnL by date)
@@ -78,7 +79,7 @@ function Dashboard() {
 
       <div className="grid lg:grid-cols-4 gap-4">
         <StatCard label="Account Size" value={fmtMoney(account.account_size)} />
-        <StatCard label="Current Balance" value={fmtMoney(account.current_balance)} accent={profit >= 0 ? "success" : "danger"} sub={`${profit >= 0 ? "+" : ""}${fmtMoney(profit)}`} />
+        <StatCard label="Current Balance" value={fmtMoney(derivedBalance)} accent={profit >= 0 ? "success" : "danger"} sub={`${profit >= 0 ? "+" : ""}${fmtMoney(profit)}`} />
         <StatCard label="Today's P/L" value={fmtMoney(todayPnl)} accent={todayPnl >= 0 ? "success" : "danger"} sub={`${todayTrades.length} trade${todayTrades.length === 1 ? "" : "s"} · ${todayBuys}B / ${todaySells}S`} />
 
         <StatCard label="Today's P/L" value={fmtMoney(todayPnl)} accent={todayPnl >= 0 ? "success" : "danger"} sub={`${todayTrades.length} trade${todayTrades.length === 1 ? "" : "s"}`} />

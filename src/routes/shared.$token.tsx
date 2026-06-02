@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { fmtMoney } from "@/lib/trading";
 import { Sparkles, Send, Loader2, Eye, TrendingUp, TrendingDown, Image as ImageIcon } from "lucide-react";
 import jwLogo from "@/assets/jw-logo.png";
+import { Markdown } from "@/components/Markdown";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/shared/$token")({
@@ -69,9 +70,10 @@ function SharedPage() {
 
   const { account, trades, reviews } = data;
   const totalPnl = trades.reduce((s: number, t: any) => s + (Number(t.pnl) || 0), 0);
-  const wins = trades.filter((t: any) => t.outcome === "Win").length;
-  const losses = trades.filter((t: any) => t.outcome === "Loss").length;
+  const wins = trades.filter((t: any) => (Number(t.pnl) || 0) > 0).length;
+  const losses = trades.filter((t: any) => (Number(t.pnl) || 0) < 0).length;
   const winRate = (wins + losses) ? (wins / (wins + losses)) * 100 : 0;
+  const derivedBalance = Number(account.starting_balance) + totalPnl;
   const showPo3 = trades.some((t: any) => t.po3_phase);
   const anyReviewPo3 = reviews.some((r: any) => r.followed_po3 != null);
   const headers = ["Date","Session","Pair","Dir","Setup", ...(showPo3 ? ["PO3"] : []), "RR","R","P/L","Grade","Rule","Plan",""];
@@ -97,7 +99,7 @@ function SharedPage() {
 
       <div className="max-w-6xl mx-auto p-6 lg:p-8 space-y-6">
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-          <Stat label="Balance" value={fmtMoney(account.current_balance)} />
+          <Stat label="Balance" value={fmtMoney(derivedBalance)} />
           <Stat label="Equity" value={fmtMoney(account.current_equity)} />
           <Stat label="Trades" value={String(trades.length)} />
           <Stat label="Win rate" value={`${winRate.toFixed(1)}%`} />
@@ -181,7 +183,7 @@ function SharedPage() {
               </Button>
               {reply && (
                 <Card className="p-4 border-primary/40 bg-primary-soft mt-3">
-                  <div className="whitespace-pre-wrap text-sm leading-relaxed">{reply}</div>
+                  <Markdown>{reply}</Markdown>
                 </Card>
               )}
             </Card>
