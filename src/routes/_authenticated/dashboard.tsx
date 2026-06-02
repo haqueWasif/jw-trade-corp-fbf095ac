@@ -48,7 +48,8 @@ function Dashboard() {
 
   const targetPct = targetPctForPhase(account.phase, rules);
   const targetAmount = account.starting_balance * (targetPct / 100);
-  const profit = account.current_balance - account.starting_balance;
+  const profit = trades.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
+  const derivedBalance = account.starting_balance + profit;
   const targetProgress = targetAmount > 0 ? Math.max(0, Math.min(100, (profit / targetAmount) * 100)) : 0;
 
   // equity curve (cumulative PnL by date)
