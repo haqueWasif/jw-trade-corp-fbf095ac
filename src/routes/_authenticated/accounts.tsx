@@ -90,8 +90,8 @@ function AccountsPage() {
                   {a.prop_firm} · {a.challenge_type} · {a.phase} · {fmtMoney(a.account_size)}
                 </div>
                 <div className="text-xs mt-2">
-                  Balance <span className="font-mono font-semibold">{fmtMoney(a.current_balance)}</span> ·
-                  Equity <span className="font-mono font-semibold ml-1">{fmtMoney(a.current_equity)}</span>
+                  Balance <span className="font-mono font-semibold">{fmtMoney(Number(a.starting_balance) + (pnlByAccount[a.id] ?? 0))}</span> ·
+                  Equity <span className="font-mono font-semibold ml-1">{fmtMoney(Number(a.starting_balance) + (pnlByAccount[a.id] ?? 0))}</span>
                 </div>
               </div>
               <div className="flex gap-2 flex-wrap">
