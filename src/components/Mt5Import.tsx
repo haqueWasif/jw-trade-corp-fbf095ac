@@ -33,6 +33,21 @@ function toNum(v: any): number | null {
   return isNaN(n) ? null : n;
 }
 
+// MT5 server time is typically GMT+3 (broker). Bangladesh is GMT+6 → shift +3h.
+const MT5_TO_BD_SHIFT_HOURS = 3;
+
+function shiftToBangladesh(date: string, time: string | null): { date: string; time: string | null } {
+  if (!date) return { date, time };
+  const iso = `${date}T${time ?? "00:00:00"}Z`;
+  const d = new Date(iso);
+  if (isNaN(+d)) return { date, time };
+  d.setUTCHours(d.getUTCHours() + MT5_TO_BD_SHIFT_HOURS);
+  return {
+    date: d.toISOString().slice(0, 10),
+    time: time ? d.toISOString().slice(11, 19) : null,
+  };
+}
+
 function splitDateTime(v: any): { date: string; time: string | null } {
   if (!v) return { date: new Date().toISOString().slice(0, 10), time: null };
   if (v instanceof Date) {
