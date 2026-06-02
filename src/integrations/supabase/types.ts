@@ -365,6 +365,7 @@ export type Database = {
       trades: {
         Row: {
           account_id: string | null
+          commission: number | null
           created_at: string
           date: string
           direction: string
@@ -381,6 +382,7 @@ export type Database = {
           instrument: string
           lesson: string | null
           mistakes: string | null
+          mt5_ticket: string | null
           outcome: string | null
           planned_rr: number | null
           pnl: number | null
@@ -395,7 +397,9 @@ export type Database = {
           screenshot_before: string | null
           session: string | null
           setup_type: string | null
+          source: string | null
           stop_loss: number | null
+          swap: number | null
           take_profit: number | null
           time: string | null
           updated_at: string
@@ -404,6 +408,7 @@ export type Database = {
         }
         Insert: {
           account_id?: string | null
+          commission?: number | null
           created_at?: string
           date?: string
           direction: string
@@ -420,6 +425,7 @@ export type Database = {
           instrument: string
           lesson?: string | null
           mistakes?: string | null
+          mt5_ticket?: string | null
           outcome?: string | null
           planned_rr?: number | null
           pnl?: number | null
@@ -434,7 +440,9 @@ export type Database = {
           screenshot_before?: string | null
           session?: string | null
           setup_type?: string | null
+          source?: string | null
           stop_loss?: number | null
+          swap?: number | null
           take_profit?: number | null
           time?: string | null
           updated_at?: string
@@ -443,6 +451,7 @@ export type Database = {
         }
         Update: {
           account_id?: string | null
+          commission?: number | null
           created_at?: string
           date?: string
           direction?: string
@@ -459,6 +468,7 @@ export type Database = {
           instrument?: string
           lesson?: string | null
           mistakes?: string | null
+          mt5_ticket?: string | null
           outcome?: string | null
           planned_rr?: number | null
           pnl?: number | null
@@ -473,7 +483,9 @@ export type Database = {
           screenshot_before?: string | null
           session?: string | null
           setup_type?: string | null
+          source?: string | null
           stop_loss?: number | null
+          swap?: number | null
           take_profit?: number | null
           time?: string | null
           updated_at?: string

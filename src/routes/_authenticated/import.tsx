@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAccountData } from "@/hooks/useAccountData";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
+import { Mt5Import } from "@/components/Mt5Import";
 
 export const Route = createFileRoute("/_authenticated/import")({ component: ImportPage });
 
@@ -168,6 +169,9 @@ function ImportPage() {
           Export journal
         </Button>
       </header>
+
+      <Mt5Import />
+
 
       <Card className="p-8 border-dashed border-2 text-center">
         <FileSpreadsheet className="size-12 text-primary mx-auto mb-3" />
