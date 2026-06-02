@@ -28,6 +28,20 @@ function AccountsPage() {
   const accounts = data?.accounts ?? [];
   const active = data?.account;
 
+  const { data: pnlByAccount = {} } = useQuery({
+    queryKey: ["pnl-by-account", accounts.map((a) => a.id).join(",")],
+    enabled: accounts.length > 0,
+    queryFn: async () => {
+      const { data: rows } = await supabase.from("trades").select("account_id, pnl");
+      const m: Record<string, number> = {};
+      (rows ?? []).forEach((r: any) => {
+        if (!r.account_id) return;
+        m[r.account_id] = (m[r.account_id] ?? 0) + (Number(r.pnl) || 0);
+      });
+      return m;
+    },
+  });
+
   async function makeActive(id: string) {
     try {
       await setActive({ data: { accountId: id } });
