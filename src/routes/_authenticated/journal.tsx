@@ -203,11 +203,11 @@ function TradeDialog({ accountId, trade, open, onOpenChange, onSaved }: {
   const account = acc?.account;
   const rules = acc?.rules;
 
-  // ---- Derived values (auto-calculated, not entered manually) ----
-  // User enters: entry_price, planned_rr, position_size, (optional) risk_pct
-  // override, exit_price + pnl after the trade. Risk %, risk $, SL, TP, reward
-  // and actual RR are all derived.
+  // ---- Derived values (auto-calculated from what the user enters) ----
+  // User enters: entry_price, stop_loss, position_size, planned_rr, exit + pnl.
+  // Risk $, risk %, TP, reward $, and actual RR are all derived from those.
   const entry = Number(t.entry_price) || 0;
+  const sl = Number(t.stop_loss) || 0;
   const rr = Number(t.planned_rr) || 0;
   const size = Number(t.position_size) || 0;
   const pnlNum = Number(t.pnl) || 0;
@@ -225,17 +225,12 @@ function TradeDialog({ accountId, trade, open, onOpenChange, onSaved }: {
   const cSize = contractSize(t.instrument);
   const startBal = Number(account?.starting_balance) || 0;
 
-  // Risk % — user override if provided, else the account default from settings.
-  const overrideRiskPct = t.risk_pct === "" || t.risk_pct == null ? null : Number(t.risk_pct);
-  const derivedRiskPct =
-    overrideRiskPct != null && !isNaN(overrideRiskPct) && overrideRiskPct > 0
-      ? overrideRiskPct
-      : Number(settings?.risk_per_trade_pct) || 0;
-  // Risk $ from chosen risk %.
-  const derivedRiskAmt = startBal > 0 && derivedRiskPct > 0 ? startBal * (derivedRiskPct / 100) : 0;
-  // SL distance solves: risk$ = lots × contractSize × distance
-  const slDist = size > 0 && derivedRiskAmt > 0 ? derivedRiskAmt / (size * cSize) : 0;
-  const derivedSL = entry > 0 && slDist > 0 ? (isBuy ? entry - slDist : entry + slDist) : 0;
+  // SL distance comes from the user's stop loss.
+  const slDist = entry > 0 && sl > 0 ? Math.abs(entry - sl) : 0;
+  // Risk $ = lots × contractSize × stop distance
+  const derivedRiskAmt = size > 0 && slDist > 0 ? size * cSize * slDist : 0;
+  // Risk % = risk $ / starting balance
+  const derivedRiskPct = startBal > 0 && derivedRiskAmt > 0 ? (derivedRiskAmt / startBal) * 100 : 0;
   // TP placed at RR multiple of the SL distance.
   const derivedTP = entry > 0 && slDist > 0 && rr > 0 ? (isBuy ? entry + slDist * rr : entry - slDist * rr) : 0;
   // Reward $ = risk × planned RR
