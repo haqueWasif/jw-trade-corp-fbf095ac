@@ -353,7 +353,7 @@ function TradeDialog({ accountId, trade, open, onOpenChange, onSaved }: {
 
         <div className="grid md:grid-cols-3 gap-3">
           <F l="Entry"><Input type="number" step="any" value={t.entry_price ?? ""} onChange={(e)=>setF("entry_price", e.target.value)} /></F>
-          <F l="Take profit"><Input type="number" step="any" value={t.take_profit ?? ""} onChange={(e)=>setF("take_profit", e.target.value)} /></F>
+          
           <F l="Planned RR"><Input type="number" step="any" value={t.planned_rr ?? ""} onChange={(e)=>setF("planned_rr", e.target.value)} /></F>
           <F l="Position size (lots)"><Input type="number" step="any" value={t.position_size ?? ""} onChange={(e)=>setF("position_size", e.target.value)} /></F>
           <F l={`Risk % (default ${settings?.risk_per_trade_pct ?? "—"})`}><Input type="number" step="any" placeholder={String(settings?.risk_per_trade_pct ?? "")} value={t.risk_pct ?? ""} onChange={(e)=>setF("risk_pct", e.target.value)} /></F>
