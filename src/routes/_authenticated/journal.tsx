@@ -262,7 +262,7 @@ function TradeDialog({ accountId, trade, open, onOpenChange, onSaved }: {
     numFields.forEach((k) => { payload[k] = payload[k] === "" || payload[k] == null ? null : Number(payload[k]); });
     payload.pnl = payload.pnl ?? 0;
     // Overwrite with derived values so the DB stays consistent
-    payload.stop_loss = derivedSL > 0 ? Number(derivedSL.toFixed(5)) : null;
+    payload.stop_loss = sl > 0 ? Number(sl.toFixed(5)) : null;
     payload.take_profit = derivedTP > 0 ? Number(derivedTP.toFixed(5)) : null;
     payload.risk_amount = derivedRiskAmt > 0 ? Number(derivedRiskAmt.toFixed(2)) : null;
     payload.risk_pct = derivedRiskPct > 0 ? Number(derivedRiskPct.toFixed(3)) : null;
