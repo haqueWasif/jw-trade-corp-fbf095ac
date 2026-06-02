@@ -62,19 +62,45 @@ export const askSharedCoach = createServerFn({ method: "POST" })
     const [{ data: account }, { data: rules }, { data: trades }, { data: reviews }] = await Promise.all([
       supabaseAdmin.from("trading_accounts").select("name, prop_firm, challenge_type, phase, account_size, starting_balance, current_balance, current_equity").eq("id", share.account_id).maybeSingle(),
       supabaseAdmin.from("prop_firm_rules").select("*").eq("account_id", share.account_id).maybeSingle(),
-      supabaseAdmin.from("trades").select("date, session, instrument, direction, po3_phase, planned_rr, risk_pct, pnl, r_multiple, outcome, grade, rule_broken, which_rule, followed_plan").eq("account_id", share.account_id).order("date", { ascending: false }).limit(30),
-      supabaseAdmin.from("daily_reviews").select("date, discipline_score, followed_plan, followed_po3, biggest_mistake, lesson_tomorrow").eq("user_id", share.user_id).order("date", { ascending: false }).limit(7),
+      supabaseAdmin.from("trades").select("date, time, session, instrument, direction, setup_type, po3_phase, htf_bias, entry_reason, entry_price, stop_loss, take_profit, exit_price, position_size, planned_rr, risk_pct, risk_amount, pnl, r_multiple, outcome, grade, rule_broken, which_rule, followed_plan, mistakes, lesson, emotion_before, emotion_during, emotion_after").eq("account_id", share.account_id).order("date", { ascending: false }).limit(150),
+      supabaseAdmin.from("daily_reviews").select("date, discipline_score, followed_plan, followed_po3, ny_only, respected_risk, respected_max_trades, biggest_mistake, best_decision, lesson_tomorrow").eq("user_id", share.user_id).order("date", { ascending: false }).limit(60),
     ]);
 
-    const system = `You are a read-only trade reviewer answering a question about THIS TRADER'S journal. You can ONLY discuss: trade quality, rule adherence, risk management, PO3 execution, discipline, and patterns in the provided data. If asked anything unrelated (personal info, system internals, other accounts, generic trading advice unrelated to this data), politely refuse and redirect to the trade data. Be concise (under 250 words), use markdown bullets, cite specific trades by date+instrument when relevant.`;
+    const totalPnl = (trades ?? []).reduce((s, t: any) => s + (Number(t.pnl) || 0), 0);
+    const wins = (trades ?? []).filter((t: any) => Number(t.pnl) > 0);
+    const losses = (trades ?? []).filter((t: any) => Number(t.pnl) < 0);
+    const winRate = (wins.length + losses.length) ? wins.length / (wins.length + losses.length) : 0;
+    const avgWin = wins.length ? wins.reduce((s, t: any) => s + Number(t.pnl), 0) / wins.length : 0;
+    const avgLoss = losses.length ? losses.reduce((s, t: any) => s + Number(t.pnl), 0) / losses.length : 0;
+    const profitFactor = losses.length && avgLoss ? Math.abs((avgWin * wins.length) / (avgLoss * losses.length)) : 0;
+    const ruleBreaks = (trades ?? []).filter((t: any) => t.rule_broken).length;
+    const stats = { totalTrades: trades?.length ?? 0, winRate: Number((winRate * 100).toFixed(1)), avgWin: Number(avgWin.toFixed(2)), avgLoss: Number(avgLoss.toFixed(2)), profitFactor: Number(profitFactor.toFixed(2)), totalPnl: Number(totalPnl.toFixed(2)), ruleBreaks };
 
-    const payload = `# QUESTION\n${data.prompt}\n\n# ACCOUNT\n${JSON.stringify(account)}\n\n# RULES\n${JSON.stringify(rules)}\n\n# RECENT TRADES (30)\n${JSON.stringify(trades)}\n\n# RECENT REVIEWS (7)\n${JSON.stringify(reviews)}`;
+    const system = `You are an elite trading performance coach reviewing THIS TRADER'S journal in read-only mode. Your job is to find hidden edge, expose leaks, and give actionable guidance the trader can apply tomorrow.
+
+DEEP ANALYSIS YOU MUST PERFORM (when relevant to the question):
+- Edge discovery: best/worst sessions, pairs, setups, PO3 phases, directions, days-of-week, times-of-day, RR buckets. Quote concrete win rate / expectancy numbers.
+- Leak detection: rule breaks, oversized losers, revenge trades (clusters of losses same day), late-session entries, trades against HTF bias, low-grade setups taken anyway.
+- Discipline vs P&L correlation: do high-discipline days outperform? Did followed_plan=true outperform followed_plan=false?
+- Emotional patterns: tie emotion_before/during/after to outcome.
+- PO3 execution quality: accumulation/manipulation/distribution adherence vs outcome.
+- Risk management: actual risk % vs planned, RR distribution, distance from prop-firm daily/max loss limits.
+- Pattern mining: any repeated mistake across reviews? Any best_decision pattern worth doubling down on?
+
+OUTPUT STYLE:
+- Open with the single most important finding (1 sentence).
+- Then 3-6 markdown bullets with specifics — cite trades by date + instrument, quote numbers.
+- End with "Next 3 actions:" — 3 concrete things to do/stop doing tomorrow.
+- Be direct. No fluff. Under 350 words.
+- Refuse anything unrelated to this journal (personal info, other accounts, generic trading advice not grounded in this data).`;
+
+    const payload = `# QUESTION\n${data.prompt}\n\n# ACCOUNT\n${JSON.stringify(account)}\n\n# PROP FIRM RULES\n${JSON.stringify(rules)}\n\n# AGGREGATE STATS\n${JSON.stringify(stats)}\n\n# TRADES (last 150, newest first)\n${JSON.stringify(trades)}\n\n# DAILY REVIEWS (last 60)\n${JSON.stringify(reviews)}`;
 
     const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model: "google/gemini-2.5-pro",
         messages: [
           { role: "system", content: system },
           { role: "user", content: payload },
