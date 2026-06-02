@@ -268,6 +268,7 @@ function TradeDialog({ accountId, trade, open, onOpenChange, onSaved }: {
     payload.pnl = payload.pnl ?? 0;
     // Overwrite with derived values so the DB stays consistent
     payload.stop_loss = derivedSL > 0 ? Number(derivedSL.toFixed(5)) : null;
+    payload.take_profit = derivedTP > 0 ? Number(derivedTP.toFixed(5)) : null;
     payload.risk_amount = derivedRiskAmt > 0 ? Number(derivedRiskAmt.toFixed(2)) : null;
     payload.risk_pct = derivedRiskPct > 0 ? Number(derivedRiskPct.toFixed(3)) : null;
     payload.reward_amount = derivedReward > 0 ? Number(derivedReward.toFixed(2)) : null;
