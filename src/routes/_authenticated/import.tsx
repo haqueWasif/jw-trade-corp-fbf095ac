@@ -170,6 +170,9 @@ function ImportPage() {
         </Button>
       </header>
 
+      <Mt5Import />
+
+
       <Card className="p-8 border-dashed border-2 text-center">
         <FileSpreadsheet className="size-12 text-primary mx-auto mb-3" />
         <div className="font-semibold mb-1">Upload .xlsx workbook</div>
