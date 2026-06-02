@@ -333,7 +333,7 @@ export function Mt5Import() {
         <div>
           <div className="font-semibold">Import from MT5</div>
           <div className="text-xs text-muted-foreground">
-            In MT5: <span className="font-mono">History → right-click → Report → XLSX</span> (or HTML). Auto-fills entry/exit, size, commission, swap, PnL. Journaling fields stay blank for you.
+            In MT5: <span className="font-mono">History → right-click → Report → XLSX</span> (or HTML). Matches existing journal entries by MT5 ticket, then by date + instrument + direction — only numerical fields (entry, exit, size, commission, swap, PnL, time) are updated. Your setup, bias, emotions, lesson and grade are never touched.
           </div>
         </div>
       </div>
