@@ -125,8 +125,6 @@ function parseMt5(rows: any[][]): Mt5Row[] {
     const volume = get(r, "volume", "size", "lots");
     const openPx = get(r, "price", "price#1", "open price");
     const closePx = get(r, "price#2", "close price");
-    const sl = get(r, "s / l", "s/l", "sl");
-    const tp = get(r, "t / p", "t/p", "tp");
     const commission = toNum(get(r, "commission")) ?? 0;
     const swap = toNum(get(r, "swap")) ?? 0;
     const profit = toNum(get(r, "profit")) ?? 0;
