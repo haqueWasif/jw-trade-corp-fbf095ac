@@ -343,11 +343,11 @@ function TradeDialog({ accountId, trade, open, onOpenChange, onSaved }: {
         <div className="rounded-md border border-border bg-muted/30 p-3">
           <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">// Auto-calculated</div>
           <div className="grid md:grid-cols-5 gap-3 text-sm">
-            <Calc l="Stop loss" v={derivedSL > 0 ? derivedSL.toFixed(5) : "—"} />
-            <Calc l="Risk $" v={derivedRiskAmt > 0 ? fmtMoney(derivedRiskAmt) : "—"} />
-            <Calc l="Risk %" v={derivedRiskPct > 0 ? `${derivedRiskPct.toFixed(2)}%` : "—"} />
-            <Calc l="Reward $" v={derivedReward > 0 ? fmtMoney(derivedReward) : "—"} />
-            <Calc l="Actual RR" v={derivedRiskAmt > 0 ? `${actualRR.toFixed(2)}R` : "—"} tone={actualRR >= 0 ? "success" : "danger"} />
+            <CalcCell l="Stop loss" v={derivedSL > 0 ? derivedSL.toFixed(5) : "—"} />
+            <CalcCell l="Risk $" v={derivedRiskAmt > 0 ? fmtMoney(derivedRiskAmt) : "—"} />
+            <CalcCell l="Risk %" v={derivedRiskPct > 0 ? `${derivedRiskPct.toFixed(2)}%` : "—"} />
+            <CalcCell l="Reward $" v={derivedReward > 0 ? fmtMoney(derivedReward) : "—"} />
+            <CalcCell l="Actual RR" v={derivedRiskAmt > 0 ? `${actualRR.toFixed(2)}R` : "—"} tone={actualRR >= 0 ? "success" : "danger"} />
           </div>
         </div>
 
@@ -408,7 +408,7 @@ function Sel({ v, on, opts }: any) {
     </Select>
   );
 }
-function Calc({ l, v, tone }: { l: string; v: string; tone?: "success" | "danger" }) {
+function CalcCell({ l, v, tone }: { l: string; v: string; tone?: "success" | "danger" }) {
   return (
     <div className="space-y-1">
       <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">{l}</div>
