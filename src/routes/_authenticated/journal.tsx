@@ -355,16 +355,18 @@ function TradeDialog({ accountId, trade, open, onOpenChange, onSaved }: {
           <F l="Entry"><Input type="number" step="any" value={t.entry_price ?? ""} onChange={(e)=>setF("entry_price", e.target.value)} /></F>
           <F l="Take profit"><Input type="number" step="any" value={t.take_profit ?? ""} onChange={(e)=>setF("take_profit", e.target.value)} /></F>
           <F l="Planned RR"><Input type="number" step="any" value={t.planned_rr ?? ""} onChange={(e)=>setF("planned_rr", e.target.value)} /></F>
-          <F l="Position size"><Input type="number" step="any" value={t.position_size ?? ""} onChange={(e)=>setF("position_size", e.target.value)} /></F>
+          <F l="Position size (lots)"><Input type="number" step="any" value={t.position_size ?? ""} onChange={(e)=>setF("position_size", e.target.value)} /></F>
+          <F l={`Risk % (default ${settings?.risk_per_trade_pct ?? "—"})`}><Input type="number" step="any" placeholder={String(settings?.risk_per_trade_pct ?? "")} value={t.risk_pct ?? ""} onChange={(e)=>setF("risk_pct", e.target.value)} /></F>
           <F l="Exit price"><Input type="number" step="any" value={t.exit_price ?? ""} onChange={(e)=>setF("exit_price", e.target.value)} /></F>
           <F l="P/L $"><Input type="number" step="any" value={t.pnl ?? 0} onChange={(e)=>setF("pnl", e.target.value)} /></F>
           <F l="Grade"><Sel v={t.grade} on={(v: string)=>setF("grade", v)} opts={["A+","A","B","C","D","F"]} /></F>
         </div>
 
         <div className="rounded-md border border-border bg-muted/30 p-3">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">// Auto-calculated</div>
-          <div className="grid md:grid-cols-5 gap-3 text-sm">
+          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">// Auto-calculated · TP shown is the planned target; SL may be trailed in MT5</div>
+          <div className="grid md:grid-cols-3 lg:grid-cols-6 gap-3 text-sm">
             <CalcCell l="Stop loss" v={derivedSL > 0 ? derivedSL.toFixed(5) : "—"} />
+            <CalcCell l="Take profit" v={derivedTP > 0 ? derivedTP.toFixed(5) : "—"} />
             <CalcCell l="Risk $" v={derivedRiskAmt > 0 ? fmtMoney(derivedRiskAmt) : "—"} />
             <CalcCell l="Risk %" v={derivedRiskPct > 0 ? `${derivedRiskPct.toFixed(2)}%` : "—"} />
             <CalcCell l="Reward $" v={derivedReward > 0 ? fmtMoney(derivedReward) : "—"} />
