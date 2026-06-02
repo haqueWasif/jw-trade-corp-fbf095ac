@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { fmtMoney } from "@/lib/trading";
 import { Sparkles, Send, Loader2, Eye, TrendingUp, TrendingDown, Image as ImageIcon } from "lucide-react";
 import jwLogo from "@/assets/jw-logo.png";
+import { Markdown } from "@/components/Markdown";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/shared/$token")({
