@@ -100,7 +100,7 @@ function SharedPage() {
       <div className="max-w-6xl mx-auto p-6 lg:p-8 space-y-6">
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
           <Stat label="Balance" value={fmtMoney(derivedBalance)} />
-          <Stat label="Equity" value={fmtMoney(account.current_equity)} />
+          <Stat label="Equity" value={fmtMoney(derivedBalance)} />
           <Stat label="Trades" value={String(trades.length)} />
           <Stat label="Win rate" value={`${winRate.toFixed(1)}%`} />
           <Stat label="Net P/L" value={fmtMoney(totalPnl)} accent={totalPnl >= 0 ? "success" : "danger"} />
