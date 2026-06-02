@@ -183,7 +183,7 @@ function SharedPage() {
               </Button>
               {reply && (
                 <Card className="p-4 border-primary/40 bg-primary-soft mt-3">
-                  <div className="whitespace-pre-wrap text-sm leading-relaxed">{reply}</div>
+                  <Markdown>{reply}</Markdown>
                 </Card>
               )}
             </Card>
