@@ -33,6 +33,21 @@ function toNum(v: any): number | null {
   return isNaN(n) ? null : n;
 }
 
+// MT5 server time is typically GMT+3 (broker). Bangladesh is GMT+6 → shift +3h.
+const MT5_TO_BD_SHIFT_HOURS = 3;
+
+function shiftToBangladesh(date: string, time: string | null): { date: string; time: string | null } {
+  if (!date) return { date, time };
+  const iso = `${date}T${time ?? "00:00:00"}Z`;
+  const d = new Date(iso);
+  if (isNaN(+d)) return { date, time };
+  d.setUTCHours(d.getUTCHours() + MT5_TO_BD_SHIFT_HOURS);
+  return {
+    date: d.toISOString().slice(0, 10),
+    time: time ? d.toISOString().slice(11, 19) : null,
+  };
+}
+
 function splitDateTime(v: any): { date: string; time: string | null } {
   if (!v) return { date: new Date().toISOString().slice(0, 10), time: null };
   if (v instanceof Date) {
@@ -110,8 +125,6 @@ function parseMt5(rows: any[][]): Mt5Row[] {
     const volume = get(r, "volume", "size", "lots");
     const openPx = get(r, "price", "price#1", "open price");
     const closePx = get(r, "price#2", "close price");
-    const sl = get(r, "s / l", "s/l", "sl");
-    const tp = get(r, "t / p", "t/p", "tp");
     const commission = toNum(get(r, "commission")) ?? 0;
     const swap = toNum(get(r, "swap")) ?? 0;
     const profit = toNum(get(r, "profit")) ?? 0;
@@ -119,7 +132,8 @@ function parseMt5(rows: any[][]): Mt5Row[] {
     if (!ticket || !symbol || !type) continue;
     const dirStr = String(type).trim().toLowerCase();
     const direction: "Buy" | "Sell" = /sell|short/.test(dirStr) ? "Sell" : "Buy";
-    const { date, time } = splitDateTime(openRaw);
+    const raw = splitDateTime(openRaw);
+    const { date, time } = shiftToBangladesh(raw.date, raw.time);
 
     const pnl = profit + commission + swap;
     const outcome: Mt5Row["outcome"] =
@@ -133,8 +147,10 @@ function parseMt5(rows: any[][]): Mt5Row[] {
       direction,
       position_size: toNum(volume),
       entry_price: toNum(openPx),
-      stop_loss: toNum(sl),
-      take_profit: toNum(tp),
+      // SL/TP are intentionally left blank — they get derived from entry,
+      // position size and planned RR in the journal (SL is often trailed).
+      stop_loss: null,
+      take_profit: null,
       exit_price: toNum(closePx),
       commission,
       swap,
