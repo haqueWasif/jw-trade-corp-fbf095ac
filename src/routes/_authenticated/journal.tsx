@@ -203,11 +203,11 @@ function TradeDialog({ accountId, trade, open, onOpenChange, onSaved }: {
   const account = acc?.account;
   const rules = acc?.rules;
 
-  // ---- Derived values (auto-calculated, not entered manually) ----
-  // User enters: entry_price, planned_rr, position_size, (optional) risk_pct
-  // override, exit_price + pnl after the trade. Risk %, risk $, SL, TP, reward
-  // and actual RR are all derived.
+  // ---- Derived values (auto-calculated from what the user enters) ----
+  // User enters: entry_price, stop_loss, position_size, planned_rr, exit + pnl.
+  // Risk $, risk %, TP, reward $, and actual RR are all derived from those.
   const entry = Number(t.entry_price) || 0;
+  const sl = Number(t.stop_loss) || 0;
   const rr = Number(t.planned_rr) || 0;
   const size = Number(t.position_size) || 0;
   const pnlNum = Number(t.pnl) || 0;
@@ -225,17 +225,12 @@ function TradeDialog({ accountId, trade, open, onOpenChange, onSaved }: {
   const cSize = contractSize(t.instrument);
   const startBal = Number(account?.starting_balance) || 0;
 
-  // Risk % — user override if provided, else the account default from settings.
-  const overrideRiskPct = t.risk_pct === "" || t.risk_pct == null ? null : Number(t.risk_pct);
-  const derivedRiskPct =
-    overrideRiskPct != null && !isNaN(overrideRiskPct) && overrideRiskPct > 0
-      ? overrideRiskPct
-      : Number(settings?.risk_per_trade_pct) || 0;
-  // Risk $ from chosen risk %.
-  const derivedRiskAmt = startBal > 0 && derivedRiskPct > 0 ? startBal * (derivedRiskPct / 100) : 0;
-  // SL distance solves: risk$ = lots × contractSize × distance
-  const slDist = size > 0 && derivedRiskAmt > 0 ? derivedRiskAmt / (size * cSize) : 0;
-  const derivedSL = entry > 0 && slDist > 0 ? (isBuy ? entry - slDist : entry + slDist) : 0;
+  // SL distance comes from the user's stop loss.
+  const slDist = entry > 0 && sl > 0 ? Math.abs(entry - sl) : 0;
+  // Risk $ = lots × contractSize × stop distance
+  const derivedRiskAmt = size > 0 && slDist > 0 ? size * cSize * slDist : 0;
+  // Risk % = risk $ / starting balance
+  const derivedRiskPct = startBal > 0 && derivedRiskAmt > 0 ? (derivedRiskAmt / startBal) * 100 : 0;
   // TP placed at RR multiple of the SL distance.
   const derivedTP = entry > 0 && slDist > 0 && rr > 0 ? (isBuy ? entry + slDist * rr : entry - slDist * rr) : 0;
   // Reward $ = risk × planned RR
@@ -267,7 +262,7 @@ function TradeDialog({ accountId, trade, open, onOpenChange, onSaved }: {
     numFields.forEach((k) => { payload[k] = payload[k] === "" || payload[k] == null ? null : Number(payload[k]); });
     payload.pnl = payload.pnl ?? 0;
     // Overwrite with derived values so the DB stays consistent
-    payload.stop_loss = derivedSL > 0 ? Number(derivedSL.toFixed(5)) : null;
+    payload.stop_loss = sl > 0 ? Number(sl.toFixed(5)) : null;
     payload.take_profit = derivedTP > 0 ? Number(derivedTP.toFixed(5)) : null;
     payload.risk_amount = derivedRiskAmt > 0 ? Number(derivedRiskAmt.toFixed(2)) : null;
     payload.risk_pct = derivedRiskPct > 0 ? Number(derivedRiskPct.toFixed(3)) : null;
@@ -353,19 +348,17 @@ function TradeDialog({ accountId, trade, open, onOpenChange, onSaved }: {
 
         <div className="grid md:grid-cols-3 gap-3">
           <F l="Entry"><Input type="number" step="any" value={t.entry_price ?? ""} onChange={(e)=>setF("entry_price", e.target.value)} /></F>
-          
+          <F l="Stop loss"><Input type="number" step="any" value={t.stop_loss ?? ""} onChange={(e)=>setF("stop_loss", e.target.value)} /></F>
           <F l="Planned RR"><Input type="number" step="any" value={t.planned_rr ?? ""} onChange={(e)=>setF("planned_rr", e.target.value)} /></F>
           <F l="Position size (lots)"><Input type="number" step="any" value={t.position_size ?? ""} onChange={(e)=>setF("position_size", e.target.value)} /></F>
-          <F l={`Risk % (default ${settings?.risk_per_trade_pct ?? "—"})`}><Input type="number" step="any" placeholder={String(settings?.risk_per_trade_pct ?? "")} value={t.risk_pct ?? ""} onChange={(e)=>setF("risk_pct", e.target.value)} /></F>
           <F l="Exit price"><Input type="number" step="any" value={t.exit_price ?? ""} onChange={(e)=>setF("exit_price", e.target.value)} /></F>
           <F l="P/L $"><Input type="number" step="any" value={t.pnl ?? 0} onChange={(e)=>setF("pnl", e.target.value)} /></F>
           <F l="Grade"><Sel v={t.grade} on={(v: string)=>setF("grade", v)} opts={["A+","A","B","C","D","F"]} /></F>
         </div>
 
         <div className="rounded-md border border-border bg-muted/30 p-3">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">// Auto-calculated · TP shown is the planned target; SL may be trailed in MT5</div>
-          <div className="grid md:grid-cols-3 lg:grid-cols-6 gap-3 text-sm">
-            <CalcCell l="Stop loss" v={derivedSL > 0 ? derivedSL.toFixed(5) : "—"} />
+          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">// Auto-calculated from entry, SL, size & planned RR</div>
+          <div className="grid md:grid-cols-3 lg:grid-cols-5 gap-3 text-sm">
             <CalcCell l="Take profit" v={derivedTP > 0 ? derivedTP.toFixed(5) : "—"} />
             <CalcCell l="Risk $" v={derivedRiskAmt > 0 ? fmtMoney(derivedRiskAmt) : "—"} />
             <CalcCell l="Risk %" v={derivedRiskPct > 0 ? `${derivedRiskPct.toFixed(2)}%` : "—"} />
@@ -373,6 +366,7 @@ function TradeDialog({ accountId, trade, open, onOpenChange, onSaved }: {
             <CalcCell l="Actual RR" v={derivedRiskAmt > 0 ? `${actualRR.toFixed(2)}R` : "—"} tone={actualRR >= 0 ? "success" : "danger"} />
           </div>
         </div>
+
 
         <F l="Entry reason"><Textarea rows={2} value={t.entry_reason ?? ""} onChange={(e)=>setF("entry_reason", e.target.value)} /></F>
 
