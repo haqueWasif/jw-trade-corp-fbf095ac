@@ -69,9 +69,10 @@ function SharedPage() {
 
   const { account, trades, reviews } = data;
   const totalPnl = trades.reduce((s: number, t: any) => s + (Number(t.pnl) || 0), 0);
-  const wins = trades.filter((t: any) => t.outcome === "Win").length;
-  const losses = trades.filter((t: any) => t.outcome === "Loss").length;
+  const wins = trades.filter((t: any) => (Number(t.pnl) || 0) > 0).length;
+  const losses = trades.filter((t: any) => (Number(t.pnl) || 0) < 0).length;
   const winRate = (wins + losses) ? (wins / (wins + losses)) * 100 : 0;
+  const derivedBalance = Number(account.starting_balance) + totalPnl;
   const showPo3 = trades.some((t: any) => t.po3_phase);
   const anyReviewPo3 = reviews.some((r: any) => r.followed_po3 != null);
   const headers = ["Date","Session","Pair","Dir","Setup", ...(showPo3 ? ["PO3"] : []), "RR","R","P/L","Grade","Rule","Plan",""];
