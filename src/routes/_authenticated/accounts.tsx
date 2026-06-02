@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useAccountData } from "@/hooks/useAccountData";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { parseAccountSpec, createAccount, setActiveAccount, deleteAccount, createShare, toggleShare, deleteShare, listShares } from "@/lib/accounts.functions";
+import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,6 +27,20 @@ function AccountsPage() {
 
   const accounts = data?.accounts ?? [];
   const active = data?.account;
+
+  const { data: pnlByAccount = {} } = useQuery({
+    queryKey: ["pnl-by-account", accounts.map((a) => a.id).join(",")],
+    enabled: accounts.length > 0,
+    queryFn: async () => {
+      const { data: rows } = await supabase.from("trades").select("account_id, pnl");
+      const m: Record<string, number> = {};
+      (rows ?? []).forEach((r: any) => {
+        if (!r.account_id) return;
+        m[r.account_id] = (m[r.account_id] ?? 0) + (Number(r.pnl) || 0);
+      });
+      return m;
+    },
+  });
 
   async function makeActive(id: string) {
     try {
@@ -75,8 +90,8 @@ function AccountsPage() {
                   {a.prop_firm} · {a.challenge_type} · {a.phase} · {fmtMoney(a.account_size)}
                 </div>
                 <div className="text-xs mt-2">
-                  Balance <span className="font-mono font-semibold">{fmtMoney(a.current_balance)}</span> ·
-                  Equity <span className="font-mono font-semibold ml-1">{fmtMoney(a.current_equity)}</span>
+                  Balance <span className="font-mono font-semibold">{fmtMoney(Number(a.starting_balance) + (pnlByAccount[a.id] ?? 0))}</span> ·
+                  Equity <span className="font-mono font-semibold ml-1">{fmtMoney(Number(a.starting_balance) + (pnlByAccount[a.id] ?? 0))}</span>
                 </div>
               </div>
               <div className="flex gap-2 flex-wrap">
