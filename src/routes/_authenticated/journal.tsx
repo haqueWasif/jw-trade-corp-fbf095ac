@@ -214,8 +214,22 @@ function TradeDialog({ accountId, trade, open, onOpenChange, onSaved }: {
   // Stop loss derived from entry, TP, and planned RR: risk distance = |TP-entry|/RR
   const riskDist = entry > 0 && tp > 0 && rr > 0 ? Math.abs(tp - entry) / rr : 0;
   const derivedSL = riskDist > 0 ? (isBuy ? entry - riskDist : entry + riskDist) : 0;
-  // Risk $ from position size × risk distance
-  const derivedRiskAmt = size > 0 && riskDist > 0 ? size * riskDist : 0;
+  // Contract size per 1.0 "lot" — depends on instrument class.
+  // Forex (EURUSD, GBPUSD, USDJPY, etc): 100,000 units per standard lot.
+  // Metals (XAUUSD): 100 oz per lot. Indices/crypto/CFDs: 1 unit per contract.
+  function contractSize(sym: string): number {
+    const s = (sym || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (/^XAU|^GOLD/.test(s)) return 100;
+    if (/^XAG|^SILVER/.test(s)) return 5000;
+    if (/^(US30|US100|NAS100|SPX500|US500|GER40|UK100|JPN225|NDX|SPX|DJI)/.test(s)) return 1;
+    if (/^(BTC|ETH|XRP|SOL|LTC|DOGE|ADA)/.test(s)) return 1;
+    // Default forex pairs (6 alpha chars) → 100,000
+    if (/^[A-Z]{6}$/.test(s)) return 100000;
+    return 1;
+  }
+  const cSize = contractSize(t.instrument);
+  // Risk $ = lots × contract size × price distance (assumes quote currency = USD)
+  const derivedRiskAmt = size > 0 && riskDist > 0 ? size * cSize * riskDist : 0;
   const startBal = Number(account?.starting_balance) || 0;
   const derivedRiskPct = derivedRiskAmt > 0 && startBal > 0 ? (derivedRiskAmt / startBal) * 100 : 0;
   // Reward $ = risk × planned RR
