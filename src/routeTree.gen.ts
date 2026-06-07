@@ -29,6 +29,8 @@ import { Route as AuthenticatedCalendarRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
 import { Route as AuthenticatedAccountsRouteImport } from './routes/_authenticated/accounts'
 import { Route as AuthenticatedAdminBackupRouteImport } from './routes/_authenticated/admin/backup'
+import { Route as ApiPublicSharedTokenRouteImport } from './routes/api/public/shared.$token'
+import { Route as ApiPublicSharedTokenMdRouteImport } from './routes/api/public/shared.$token.md'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -130,6 +132,16 @@ const AuthenticatedAdminBackupRoute =
     path: '/admin/backup',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const ApiPublicSharedTokenRoute = ApiPublicSharedTokenRouteImport.update({
+  id: '/api/public/shared/$token',
+  path: '/api/public/shared/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicSharedTokenMdRoute = ApiPublicSharedTokenMdRouteImport.update({
+  id: '/md',
+  path: '/md',
+  getParentRoute: () => ApiPublicSharedTokenRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -151,6 +163,8 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/shared/$token': typeof SharedTokenRoute
   '/admin/backup': typeof AuthenticatedAdminBackupRoute
+  '/api/public/shared/$token': typeof ApiPublicSharedTokenRouteWithChildren
+  '/api/public/shared/$token/md': typeof ApiPublicSharedTokenMdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -172,6 +186,8 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/shared/$token': typeof SharedTokenRoute
   '/admin/backup': typeof AuthenticatedAdminBackupRoute
+  '/api/public/shared/$token': typeof ApiPublicSharedTokenRouteWithChildren
+  '/api/public/shared/$token/md': typeof ApiPublicSharedTokenMdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -195,6 +211,8 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/shared/$token': typeof SharedTokenRoute
   '/_authenticated/admin/backup': typeof AuthenticatedAdminBackupRoute
+  '/api/public/shared/$token': typeof ApiPublicSharedTokenRouteWithChildren
+  '/api/public/shared/$token/md': typeof ApiPublicSharedTokenMdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -218,6 +236,8 @@ export interface FileRouteTypes {
     | '/settings'
     | '/shared/$token'
     | '/admin/backup'
+    | '/api/public/shared/$token'
+    | '/api/public/shared/$token/md'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -239,6 +259,8 @@ export interface FileRouteTypes {
     | '/settings'
     | '/shared/$token'
     | '/admin/backup'
+    | '/api/public/shared/$token'
+    | '/api/public/shared/$token/md'
   id:
     | '__root__'
     | '/'
@@ -261,6 +283,8 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/shared/$token'
     | '/_authenticated/admin/backup'
+    | '/api/public/shared/$token'
+    | '/api/public/shared/$token/md'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -268,6 +292,7 @@ export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   LoginRoute: typeof LoginRoute
   SharedTokenRoute: typeof SharedTokenRoute
+  ApiPublicSharedTokenRoute: typeof ApiPublicSharedTokenRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -412,6 +437,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminBackupRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/api/public/shared/$token': {
+      id: '/api/public/shared/$token'
+      path: '/api/public/shared/$token'
+      fullPath: '/api/public/shared/$token'
+      preLoaderRoute: typeof ApiPublicSharedTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/shared/$token/md': {
+      id: '/api/public/shared/$token/md'
+      path: '/md'
+      fullPath: '/api/public/shared/$token/md'
+      preLoaderRoute: typeof ApiPublicSharedTokenMdRouteImport
+      parentRoute: typeof ApiPublicSharedTokenRoute
+    }
   }
 }
 
@@ -457,11 +496,23 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
   AuthenticatedRouteChildren,
 )
 
+interface ApiPublicSharedTokenRouteChildren {
+  ApiPublicSharedTokenMdRoute: typeof ApiPublicSharedTokenMdRoute
+}
+
+const ApiPublicSharedTokenRouteChildren: ApiPublicSharedTokenRouteChildren = {
+  ApiPublicSharedTokenMdRoute: ApiPublicSharedTokenMdRoute,
+}
+
+const ApiPublicSharedTokenRouteWithChildren =
+  ApiPublicSharedTokenRoute._addFileChildren(ApiPublicSharedTokenRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   LoginRoute: LoginRoute,
   SharedTokenRoute: SharedTokenRoute,
+  ApiPublicSharedTokenRoute: ApiPublicSharedTokenRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
