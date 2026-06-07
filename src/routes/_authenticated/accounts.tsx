@@ -275,19 +275,28 @@ function ShareManager({ accountId }: { accountId: string }) {
         <div className="space-y-2 max-h-96 overflow-y-auto">
           {(data?.shares ?? []).length === 0 && <div className="text-xs text-muted-foreground text-center py-6">No share links yet.</div>}
           {(data?.shares ?? []).map((s: any) => (
-            <Card key={s.id} className="p-3 flex items-center gap-2">
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <LinkIcon className="size-3.5 text-primary shrink-0" />
-                  <code className="text-xs truncate">{origin}/shared/{s.share_token}</code>
+            <Card key={s.id} className="p-3 space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <LinkIcon className="size-3.5 text-primary shrink-0" />
+                    <code className="text-xs truncate">{origin}/shared/{s.share_token}</code>
+                  </div>
+                  <div className="text-[10px] font-mono text-muted-foreground mt-1">
+                    {s.label ? `${s.label} · ` : ""}{s.is_active ? "ACTIVE" : "REVOKED"}
+                  </div>
                 </div>
-                <div className="text-[10px] font-mono text-muted-foreground mt-1">
-                  {s.label ? `${s.label} · ` : ""}{s.is_active ? "ACTIVE" : "REVOKED"}
-                </div>
+                <Button size="sm" variant="ghost" onClick={() => copy(s.share_token)} title="Copy"><Copy className="size-3.5" /></Button>
+                <Switch checked={s.is_active} onCheckedChange={(v) => flip(s.id, v)} />
+                <Button size="sm" variant="ghost" onClick={() => remove(s.id)} className="text-destructive hover:text-destructive"><Trash2 className="size-3.5" /></Button>
               </div>
-              <Button size="sm" variant="ghost" onClick={() => copy(s.share_token)} title="Copy"><Copy className="size-3.5" /></Button>
-              <Switch checked={s.is_active} onCheckedChange={(v) => flip(s.id, v)} />
-              <Button size="sm" variant="ghost" onClick={() => remove(s.id)} className="text-destructive hover:text-destructive"><Trash2 className="size-3.5" /></Button>
+              <div className="flex items-center gap-2 pt-2 border-t border-border">
+                <Sparkles className="size-3 text-primary shrink-0" />
+                <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">AI</span>
+                <code className="flex-1 text-[10px] font-mono truncate bg-background/60 border border-border rounded px-2 py-0.5">{origin}/api/public/shared/{s.share_token}/md</code>
+                <Button size="sm" variant="ghost" className="h-6 px-2 text-[10px]" onClick={() => copy(`${origin}/api/public/shared/${s.share_token}/md`)}>Copy MD</Button>
+                <Button size="sm" variant="ghost" className="h-6 px-2 text-[10px]" onClick={() => copy(`${origin}/api/public/shared/${s.share_token}`)}>Copy JSON</Button>
+              </div>
             </Card>
           ))}
         </div>
