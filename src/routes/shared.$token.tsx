@@ -19,10 +19,9 @@ export const Route = createFileRoute("/shared/$token")({
   head: () => ({
     meta: [
       { title: "JW Trade Corp — Shared Trading Journal" },
-      { name: "description", content: "Read-only view of a JW Trade Corp trading journal." },
+      { name: "description", content: "Read-only view of a JW Trade Corp trading journal, including trades, daily reviews, and screenshots." },
       { property: "og:title", content: "JW Trade Corp — Shared Trading Journal" },
       { property: "og:description", content: "Read-only view of a JW Trade Corp trading journal." },
-      { name: "robots", content: "noindex" },
     ],
   }),
   component: SharedPage,
