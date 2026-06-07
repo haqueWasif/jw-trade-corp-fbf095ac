@@ -105,6 +105,10 @@ function SharedPage() {
           <Stat label="Net P/L" value={fmtMoney(totalPnl)} accent={totalPnl >= 0 ? "success" : "danger"} />
         </div>
 
+        <AiAccessPanel token={token} />
+
+
+
         <Tabs defaultValue="trades">
           <TabsList>
             <TabsTrigger value="trades">Trade Journal</TabsTrigger>
