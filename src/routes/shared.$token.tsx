@@ -105,10 +105,6 @@ function SharedPage() {
           <Stat label="Net P/L" value={fmtMoney(totalPnl)} accent={totalPnl >= 0 ? "success" : "danger"} />
         </div>
 
-        <AiAccessPanel token={token} />
-
-
-
         <Tabs defaultValue="trades">
           <TabsList>
             <TabsTrigger value="trades">Trade Journal</TabsTrigger>
@@ -261,37 +257,6 @@ function SharedPage() {
   );
 }
 
-function AiAccessPanel({ token }: { token: string }) {
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
-  const jsonUrl = `${origin}/api/public/shared/${token}`;
-  const mdUrl = `${origin}/api/public/shared/${token}/md`;
-  const copy = (s: string) => { navigator.clipboard.writeText(s); toast.success("Copied"); };
-  return (
-    <Card className="p-4 border-primary/40 bg-primary-soft/40">
-      <div className="flex items-center gap-2 mb-2">
-        <Sparkles className="size-4 text-primary" />
-        <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Share with ChatGPT / Gemini / Claude</div>
-      </div>
-      <p className="text-xs text-muted-foreground mb-3">
-        Paste either URL into any AI chat. Full journal, daily reviews, stats and signed screenshot links — no login required, valid for 7 days.
-      </p>
-      <div className="grid gap-2">
-        <div className="flex items-center gap-2">
-          <Badge variant="outline" className="font-mono text-[10px] shrink-0">MARKDOWN</Badge>
-          <code className="flex-1 text-xs font-mono truncate bg-background/60 border border-border rounded px-2 py-1">{mdUrl}</code>
-          <Button size="sm" variant="outline" onClick={() => copy(mdUrl)}>Copy</Button>
-          <Button size="sm" variant="outline" asChild><a href={mdUrl} target="_blank" rel="noreferrer">Open</a></Button>
-        </div>
-        <div className="flex items-center gap-2">
-          <Badge variant="outline" className="font-mono text-[10px] shrink-0">JSON</Badge>
-          <code className="flex-1 text-xs font-mono truncate bg-background/60 border border-border rounded px-2 py-1">{jsonUrl}</code>
-          <Button size="sm" variant="outline" onClick={() => copy(jsonUrl)}>Copy</Button>
-          <Button size="sm" variant="outline" asChild><a href={jsonUrl} target="_blank" rel="noreferrer">Open</a></Button>
-        </div>
-      </div>
-    </Card>
-  );
-}
 
 
 function Section({ label, children }: { label: string; children: React.ReactNode }) {
